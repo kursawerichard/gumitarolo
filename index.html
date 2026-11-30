@@ -80,12 +80,13 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 #camMsg{position:absolute;top:max(24px,env(safe-area-inset-top));left:16px;right:16px;margin:0;text-align:center;color:#fff;font:800 24px/1.2 "Barlow Condensed",sans-serif}
 #camRes{position:absolute;bottom:max(110px,calc(env(safe-area-inset-bottom) + 90px));left:16px;right:16px;margin:0;text-align:center;font:700 20px/1.25 Barlow,sans-serif;color:#fff;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.6)}
 #camRes:empty{display:none}#camRes.ok{background:#2c7a30}#camRes.err{background:#b3122b}
-#camClose{position:absolute;bottom:max(32px,env(safe-area-inset-bottom))}
+#camBar{position:absolute;bottom:max(32px,env(safe-area-inset-bottom));display:flex;gap:12px}
+#camTorch{background:#fff;color:#1b1c1e;border-color:#fff}#camTorch.on{background:var(--y);border-color:var(--y)}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea img{display:block;break-after:page;page-break-after:always}#printArea.a4 img{display:inline-block;break-after:auto;page-break-after:auto;vertical-align:top}}
 </style><style id="pageStyle"></style></head><body>
 <div id="pinBox"><form class="card" id="pinForm"><h2>Gumitároló</h2><label><span>PIN-kód</span><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label><p id="pinErr" class="mut"></p><button class="b">Belépés</button></form></div>
 <div id="printArea"></div>
-<div id="cam" hidden><video id="vid" playsinline muted></video><div class="frame"></div><p id="camMsg"></p><p id="camRes"></p><button class="b" id="camClose" type="button">Bezárás</button></div>
+<div id="cam" hidden><video id="vid" playsinline muted></video><div class="frame"></div><p id="camMsg"></p><p id="camRes"></p><div id="camBar"><button class="b" id="camTorch" type="button" hidden>Vaku</button><button class="b" id="camClose" type="button">Bezárás</button></div></div>
 <header>
   <h1>Gumi<b>tároló</b></h1>
   <p>Felvétel, matricanyomtatás, polcra helyezés és keresés egy helyen. Kréta és kézi táblázat nélkül.</p>
@@ -382,11 +383,17 @@ function chipsOf(s){
 const cam=$('#cam'),vid=$('#vid'),cc=document.createElement('canvas'),cx=cc.getContext('2d',{willReadFrequently:true});
 let camStream=null,camOn=false,camHandler=null,lastCode='',lastT=0,camBusy=false;
 const camSay=(m,r,c)=>{$('#camMsg').textContent=m;const e=$('#camRes');e.textContent=r||'';e.className=c||''};
-function camClose(){camOn=false;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}vid.srcObject=null;cam.hidden=true;camHandler=null}
+let torchOn=false;
+function torchTrack(){return camStream&&camStream.getVideoTracks()[0]}
+async function setTorch(on){const t=torchTrack();if(!t)return;try{await t.applyConstraints({advanced:[{torch:on}]});torchOn=on;$('#camTorch').classList.toggle('on',on);$('#camTorch').textContent=on?'Vaku ki':'Vaku'}catch(e){$('#camTorch').hidden=true}}
+$('#camTorch').addEventListener('click',()=>setTorch(!torchOn));
+function camClose(){camOn=false;torchOn=false;$('#camTorch').classList.remove('on');$('#camTorch').textContent='Vaku';if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}vid.srcObject=null;cam.hidden=true;camHandler=null}
 $('#camClose').addEventListener('click',camClose);
 async function camStart(msg,handler){
   camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
   camHandler=handler;camSay(msg);cam.hidden=false;vid.srcObject=camStream;try{await vid.play()}catch(e){}
+  let caps={};try{caps=torchTrack().getCapabilities?torchTrack().getCapabilities():{}}catch(e){}
+  $('#camTorch').hidden=!caps.torch;
   camOn=true;lastCode='';loop();
 }
 function loop(){
