@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gumitároló</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: műhelyszerszám – gyors, egyértelmű, nagy gombok olajos kézhez
+IDEA: gumiraktári kísérőcédula, amit a gumira ragasztanak
+PICTURE: maga a működő eszköz; az élő címke-előnézet a fő kép
+COLOUR and TYPE: aszfaltfekete, figyelmeztető sárga, papírfehér; Barlow Condensed + Barlow
+LAYOUT: fekete fejléc-sáv sárga csíkkal, fülek, egy oszlopos űrlapok, kártyalista */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#131415);--card:light-dark(#fff,#1e2022);--ink:light-dark(#1b1c1e,#f1efe8);--mut:light-dark(#5c5f64,#a5a8ad);--line:light-dark(#dcd8cd,#35383b);--y:#ffc400;--asp:#1b1c1e;--red:light-dark(#b3122b,#ff7777);--ok:light-dark(#2c7a30,#7fd483)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--asp);color:#f5f3ec;padding:20px max(4vw,16px) 0;border-bottom:8px solid var(--y);background-image:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(255,196,0,.06) 14px 28px)}
+h1{font:800 clamp(32px,6vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
+h1 b{color:var(--y)}
+header p{margin:0 0 16px;color:#c9c6bd;max-width:60ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:700 18px "Barlow Condensed",sans-serif;background:transparent;color:#d8d5cc;border:0;padding:12px 16px;min-height:48px;border-radius:8px 8px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--y);color:var(--asp)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+section[hidden]{display:none}
+h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:0 0 14px}
+h3{font:700 20px/1.2 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+label{display:block;font-weight:600;font-size:15px;margin:0 0 12px}
+label span{display:block;margin-bottom:4px}
+input,select,textarea{font:16px Barlow,sans-serif;width:100%;padding:11px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:light-dark(#fbfaf7,#151617);color:var(--ink)}
+input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+.b{font:700 18px "Barlow Condensed",sans-serif;min-height:48px;padding:10px 18px;border-radius:8px;border:2px solid var(--asp);background:var(--y);color:var(--asp);cursor:pointer}
+.b.s{background:transparent;color:var(--ink);border-color:var(--line)}
+.b.d{background:transparent;color:var(--red);border-color:currentColor}
+.b:disabled{opacity:.5;cursor:default}
+.bs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut);font-size:15px}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0 16px}
+.labels canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(0,0,0,.12);background:#fff}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mut)}
+#status{margin:0 0 16px;padding:12px 14px;border-radius:8px;font-weight:600}
+#status:empty{display:none}
+#status.warn{background:light-dark(#fff4cc,#3a3115)}#status.err{background:light-dark(#fde2e4,#3d1a1d);color:var(--red)}#status.ok{background:light-dark(#e3f3e3,#173018);color:var(--ok)}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{position:relative;padding-top:44px}
+.step::before{content:attr(data-n);position:absolute;top:14px;left:18px;width:24px;height:24px;border-radius:50%;background:var(--asp);color:var(--y);font:800 15px/24px "Barlow Condensed";text-align:center}
+.step.done{border-color:var(--ok)}
+.scan{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;margin-bottom:10px;font-size:20px}
+.scan input{display:none}
+.hit{background:light-dark(#fff8dd,#2c2614);border-radius:8px;padding:12px;margin-top:10px}
+.plt{font:800 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.03em}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+@media(max-width:600px){.item{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:600 14px Barlow,sans-serif;border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.chip.no{color:var(--red);border-color:currentColor}
+.pill{display:inline-block;font:700 13px Barlow,sans-serif;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.pill.st{background:light-dark(#e3f3e3,#173018);color:var(--ok)}.pill.pe{background:light-dark(#fff1c2,#3a3115);color:light-dark(#7a5a00,#ffd257)}.pill.ki{background:light-dark(#e9e7e1,#2b2d30);color:var(--mut)}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;margin-bottom:14px;align-items:end}
+@media(max-width:700px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tools label{margin:0}
+.hi{outline:3px solid var(--y)}
+.hint{margin:0 0 16px;border-left:6px solid var(--y)}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .9s ease-out}@keyframes fl{from{background:var(--y)}}}
+#pinBox{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9;padding:16px}
+#pinBox[hidden]{display:none}#pinBox form{max-width:340px;width:100%}
+#printArea{display:none}
+#cam{position:fixed;inset:0;background:#000;z-index:20;display:grid;place-items:center;overflow:hidden}
+#cam[hidden]{display:none}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .frame{position:relative;width:min(70vw,320px);aspect-ratio:1;border:4px solid var(--y);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+#camMsg{position:absolute;top:max(24px,env(safe-area-inset-top));left:16px;right:16px;margin:0;text-align:center;color:#fff;font:800 24px/1.2 "Barlow Condensed",sans-serif}
+#camRes{position:absolute;bottom:max(110px,calc(env(safe-area-inset-bottom) + 90px));left:16px;right:16px;margin:0;text-align:center;font:700 20px/1.25 Barlow,sans-serif;color:#fff;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.6)}
+#camRes:empty{display:none}#camRes.ok{background:#2c7a30}#camRes.err{background:#b3122b}
+#camClose{position:absolute;bottom:max(32px,env(safe-area-inset-bottom))}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea img{display:block;break-after:page;page-break-after:always}#printArea.a4 img{display:inline-block;break-after:auto;page-break-after:auto;vertical-align:top}}
+</style><style id="pageStyle"></style></head><body>
+<div id="pinBox"><form class="card" id="pinForm"><h2>Gumitároló</h2><label><span>PIN-kód</span><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label><p id="pinErr" class="mut"></p><button class="b">Belépés</button></form></div>
+<div id="printArea"></div>
+<div id="cam" hidden><video id="vid" playsinline muted></video><div class="frame"></div><p id="camMsg"></p><p id="camRes"></p><button class="b" id="camClose" type="button">Bezárás</button></div>
+<header>
+  <h1>Gumi<b>tároló</b></h1>
+  <p>Felvétel, matricanyomtatás, polcra helyezés és keresés egy helyen. Kréta és kézi táblázat nélkül.</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="new" aria-selected="true">Új gumi</button>
+    <button role="tab" data-tab="shelf" aria-selected="false">Polcra tesz</button>
+    <button role="tab" data-tab="find" aria-selected="false">Keresés</button>
+    <button role="tab" data-tab="labels" aria-selected="false">Polccímkék</button>
+  </nav>
+</header>
+<main>
+<div id="status" class="warn">Betöltés…</div>
+
+<section id="tab-new">
+  <div class="grid">
+    <form class="card" id="newForm" autocomplete="off">
+      <h2>Gumi felvétele</h2>
+      <label><span>Rendszám *</span><input class="plate" name="plate" required maxlength="12" placeholder="AA-BB-123"></label>
+      <label><span>Vevő neve *</span><input name="name" required maxlength="60" placeholder="Kovács János"></label>
+      <div class="row">
+        <label><span>Telefon</span><input name="phone" type="tel" maxlength="20" placeholder="+36 30 123 4567"></label>
+        <label><span>Gumi mérete</span><input name="size" maxlength="20" placeholder="205/55 R16"></label>
+      </div>
+      <div class="row">
+        <label><span>Évszak</span><select name="season"><option value="teli">Téli</option><option value="nyari">Nyári</option><option value="negyevszak">Négyévszakos</option></select></label>
+        <label><span>Megjegyzés</span><input name="note" maxlength="80" placeholder="pl. 5 mm mintamélység"></label>
+      </div>
+      <label class="chk"><input type="checkbox" name="rims"> Felnivel együtt</label>
+      <label class="chk"><input type="checkbox" name="spare"> Pótkerék is (5. matrica)</label>
+      <div class="bs"><button class="b" id="saveBtn">Mentés és matricák</button></div>
+    </form>
+    <div class="card">
+      <h2>Matricák</h2>
+      <div id="preview"><div class="empty">Mentés után itt jelennek meg a kerekek matricái: bal első, jobb első, bal hátsó, jobb hátsó.</div></div>
+      <label><span>Nyomtatási formátum</span><select id="fmt"><option value="100x50">Címkenyomtató – 100 × 50 mm, laponként 1 címke</option><option value="a4">A4 matricaív – 105 × 74 mm, 8 címke/ív</option></select></label>
+      <div class="bs"><button class="b" id="pdfBtn" disabled>Matricák nyomtatása</button><button class="b s" id="pdfDl" disabled>PDF letöltése</button></div>
+      <p class="mut">A nyomtatási ablakban válaszd a címkenyomtatót, a margó legyen „Nincs”, a méretezés 100%. Gumira időjárásálló, erős ragasztású címke kell.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tab-shelf" hidden>
+  <h2>Polcra helyezés</h2>
+  <div class="card hint"><b>Folyamatos beolvasás:</b> nyomd meg a gombot, és a kamera nyitva marad. Gumi matricája → polc kódja → mentve, és máris jöhet a következő autó. A végén a Bezárás gombbal állj le.</div>
+  <div class="steps">
+    <div class="card step" id="st1" data-n="1">
+      <h3>Olvasd be az egyik gumi matricáját</h3>
+      <button class="b scan" type="button" id="btnTire">Beolvasás indítása (kamera)</button><input type="file" accept="image/*" capture="environment" id="scanTire" hidden>
+      <div class="row"><input id="manTire" placeholder="vagy írd be: K7Q2MX-BE" maxlength="12"><button class="b s" id="manTireBtn" type="button">Keresés</button></div>
+      <div id="tireHit"></div>
+    </div>
+    <div class="card step" id="st2" data-n="2">
+      <h3>Olvasd be a polc kódját</h3>
+      <button class="b scan" type="button" id="btnShelf">Polc QR-kód beolvasása</button><input type="file" accept="image/*" capture="environment" id="scanShelf" hidden>
+      <div class="row"><input id="manShelf" placeholder="vagy írd be: A-03" maxlength="12"><button class="b s" id="manShelfBtn" type="button">Mentés</button></div>
+      <p class="mut">Az autó összes gumija erre a polchelyre kerül.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">Polcra várnak</h3>
+  <div id="pending" class="list"></div>
+</section>
+
+<section id="tab-find" hidden>
+  <h2>Keresés és kiadás</h2>
+  <div class="tools">
+    <label><span>Rendszám, név vagy polc</span><input id="q" type="search" placeholder="pl. ABC123, Kovács, A-03"></label>
+    <label><span>Állapot</span><select id="fst"><option value="act">Bent lévő gumik</option><option value="all">Mind</option><option value="ki">Kiadott</option></select></label>
+    <button class="b s scan" type="button" style="margin:0;min-height:48px;font-size:18px" id="btnFind">QR beolvasása</button><input type="file" accept="image/*" capture="environment" id="scanFind" hidden>
+  </div>
+  <div id="list" class="list"></div>
+  <div class="bs" style="margin-top:18px"><a class="b s" id="sheetLink" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Táblázat megnyitása</a><button class="b s" id="reload">Frissítés</button></div>
+</section>
+
+<section id="tab-labels" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Polccímkék</h2>
+      <p class="mut">Minden polchelyre egy QR-kódos címke kerül. A kódok formája: sor betűje + hely száma, pl. A-01.</p>
+      <div class="row">
+        <label><span>Sorok – ettől</span><input id="rFrom" value="A" maxlength="1"></label>
+        <label><span>eddig</span><input id="rTo" value="D" maxlength="1"></label>
+      </div>
+      <label><span>Helyek száma soronként</span><input id="slots" type="number" min="1" max="60" value="10"></label>
+      <label><span>Vagy egyedi kódok vesszővel (felülírja a fentit)</span><input id="custom" placeholder="RAKTÁR-1, RAKTÁR-2"></label>
+      <div class="bs"><button class="b" id="shelfPdf">Polccímkék nyomtatása</button><button class="b s" id="shelfDl">PDF</button><span class="mut" id="shelfCount"></span></div>
+    </div>
+    <div class="card"><h3>Előnézet</h3><div class="labels" id="shelfPrev"></div></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PN={BE:'Bal első',JE:'Jobb első',BH:'Bal hátsó',JH:'Jobb hátsó',PK:'Pótkerék'};
+const key=s=>String(s||'').toUpperCase().replace(/[\s\-.]/g,'');
+const dHU=s=>s?String(s).slice(0,10).replace(/-/g,'.')+'.':'';
+const API='https://script.google.com/macros/s/AKfycbyYTLXUZDX5JocIDoyo0bKAJApztA1l64mbNkIZI5kDANAYhoU19wajkZcD4o-Gk4rRcw/exec';
+const Q=new URLSearchParams(location.search);
+const G={g:(Q.get('g')||'').slice(0,20),p:(Q.get('p')||'').slice(0,20),url:location.origin+location.pathname};
+let PIN='',sets=[],current=null,tireSel=null,confirmAct=null,busy=false;
+const status=(t,c)=>{const s=$('#status');s.textContent=t;s.className=c||''};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const api=(fn,...args)=>fetch(API,{method:'POST',body:JSON.stringify({fn,pin:PIN,args})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data});
+const errText=e=>String(e&&e.message||e||'hiba').replace(/^Error:\s*/,'');
+
+/* belépés */
+async function login(p){
+  PIN=p;try{const r=await api('checkPin');store.set('gt-pin',p);$('#pinBox').hidden=true;$('#sheetLink').href=r.url;await reload();handleLink();}
+  catch(e){store.del('gt-pin');$('#pinBox').hidden=false;$('#pinErr').textContent=p?'Hibás PIN-kód.':'';}
+}
+$('#pinForm').addEventListener('submit',e=>{e.preventDefault();login($('#pin').value.trim())});
+async function reload(){
+  if(busy)return;busy=true;
+  try{sets=await api('list');status('');renderList();renderPending();}
+  catch(e){status('Nem sikerült betölteni: '+errText(e),'err')}
+  busy=false;
+}
+setInterval(()=>{if(PIN&&document.visibilityState==='visible')reload()},30000);
+document.addEventListener('visibilitychange',()=>{if(PIN&&document.visibilityState==='visible')reload()});
+$('#reload').addEventListener('click',reload);
+
+/* fülek */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='tab-'+b.dataset.tab);
+  if(b.dataset.tab==='labels')shelfPreview();
+}));
+
+const getSet=id=>sets.find(s=>s.id===id);
+const isOut=s=>!!s.returnedAt;
+const posOf=s=>s.positions||['BE','JE','BH','JH'];
+const missing=s=>posOf(s).filter(p=>!(s.tires&&s.tires[p]&&s.tires[p].shelf));
+const stateOf=s=>isOut(s)?['ki','Kiadva']:missing(s).length?['pe','Polcra vár']:['st','Tárolva'];
+
+/* címke rajzolás */
+const FMT={'100x50':[100,50],'a4':[105,74.25]};
+const fmt=()=>$('#fmt').value;
+function fit(ctx,txt,max,size,weight,fam){let s=size;do{ctx.font=`${weight} ${s}px ${fam}`;if(ctx.measureText(txt).width<=max)break;s-=2}while(s>8);return s}
+function drawQR(ctx,text,x,y,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=size/n;ctx.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))ctx.fillRect(Math.floor(x+k*c),Math.floor(y+r*c),Math.ceil(c),Math.ceil(c))}
+function canvasFor(){const [w,h]=FMT[fmt()],c=document.createElement('canvas');c.width=Math.round(w*12);c.height=Math.round(h*12);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return [c,x]}
+const CF='"Barlow Condensed",Arial Narrow,sans-serif',BF='Barlow,Arial,sans-serif';
+function tireLabel(s,p){
+  const [c,x]=canvasFor(),W=c.width,H=c.height,pad=Math.round(H*.07),q=Math.min(H-2*pad,W*.42),x0=pad*2+q,rw=W-x0-pad;
+  x.strokeStyle='#000';x.lineWidth=Math.max(3,H*.012);x.strokeRect(x.lineWidth/2,x.lineWidth/2,W-x.lineWidth,H-x.lineWidth);
+  drawQR(x,G.url?G.url+'?g='+s.id+'-'+p:'GUMI|'+s.id+'|'+p,pad,(H-q)/2,q);
+  x.textBaseline='top';let y=pad;
+  const bh=H*.2;x.fillStyle='#000';x.fillRect(x0,y,rw,bh);x.fillStyle='#fff';
+  const t1=PN[p].toUpperCase()+' · '+p;fit(x,t1,rw-pad,bh*.72,800,CF);x.fillText(t1,x0+pad*.5,y+bh*.14);y+=bh+H*.04;
+  x.fillStyle='#000';const ps=fit(x,s.plate,rw,H*.24,800,CF);x.fillText(s.plate,x0,y);y+=ps*1.02;
+  fit(x,s.name,rw,H*.1,700,BF);x.fillText(s.name,x0,y);y+=H*.12;
+  const l3=[s.size,s.season,s.rims?'felnivel':''].filter(Boolean).join(' · ');
+  if(l3){fit(x,l3,rw,H*.085,500,BF);x.fillText(l3,x0,y)}
+  x.textBaseline='bottom';const l4=dHU(s.createdAt)+'   #'+s.id+'-'+p;fit(x,l4,rw,H*.075,600,BF);x.fillText(l4,x0,H-pad);
+  return c;
+}
+function shelfLabel(code){
+  const [c,x]=canvasFor(),W=c.width,H=c.height,pad=Math.round(H*.07),q=Math.min(H-2*pad,W*.42),x0=pad*2+q,rw=W-x0-pad;
+  x.lineWidth=Math.max(3,H*.012);x.strokeRect(x.lineWidth/2,x.lineWidth/2,W-x.lineWidth,H-x.lineWidth);
+  drawQR(x,G.url?G.url+'?p='+code:'POLC|'+code,pad,(H-q)/2,q);
+  x.fillStyle='#000';x.textBaseline='top';fit(x,'POLC',rw,H*.14,700,BF);x.fillText('POLC',x0,pad);
+  x.textBaseline='middle';fit(x,code,rw,H*.42,800,CF);x.fillText(code,x0,H*.58);return c;
+}
+/* nyomtatás: a böngésző nyomtatási ablaka, pontos címkemérettel */
+function printCanvases(cs){
+  const [w,h]=FMT[fmt()],a4=fmt()==='a4',pa=$('#printArea');
+  $('#pageStyle').textContent=a4?'@page{size:A4;margin:0}':`@page{size:${w}mm ${h}mm;margin:0}`;
+  pa.className=a4?'a4':'';pa.innerHTML='';
+  cs.forEach(c=>{const i=new Image();i.src=c.toDataURL('image/png');i.style.width=w+'mm';i.style.height=h+'mm';pa.appendChild(i)});
+  setTimeout(()=>window.print(),300);
+}
+function pdfCanvases(cs,name){
+  const {jsPDF}=window.jspdf,[w,h]=FMT[fmt()];let pdf;
+  if(fmt()==='100x50'){pdf=new jsPDF({orientation:'landscape',unit:'mm',format:[w,h]});cs.forEach((c,i)=>{if(i)pdf.addPage([w,h],'landscape');pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,w,h)})}
+  else{pdf=new jsPDF({unit:'mm',format:'a4'});cs.forEach((c,i)=>{const k=i%8;if(i&&!k)pdf.addPage();pdf.addImage(c.toDataURL('image/png'),'PNG',(k%2)*w,Math.floor(k/2)*h,w,h)})}
+  pdf.save(name);
+}
+const setCanvases=s=>posOf(s).map(p=>tireLabel(s,p));
+
+function showPreview(s){
+  const box=$('#preview');box.innerHTML=`<p><span class="plt">${esc(s.plate)}</span> · ${esc(s.name)}</p><div class="labels"></div>`;
+  setCanvases(s).forEach(c=>box.querySelector('.labels').appendChild(c));$('#pdfBtn').disabled=false;$('#pdfDl').disabled=false;
+}
+$('#fmt').value=store.get('gt-fmt')||'100x50';
+$('#fmt').addEventListener('change',()=>{store.set('gt-fmt',fmt());if(current)showPreview(current);shelfPreview()});
+$('#pdfBtn').addEventListener('click',()=>current&&printCanvases(setCanvases(current)));
+$('#pdfDl').addEventListener('click',()=>current&&pdfCanvases(setCanvases(current),'matricak-'+key(current.plate)+'.pdf'));
+
+/* felvétel */
+$('#newForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),plate=f.get('plate').trim().toUpperCase(),name=f.get('name').trim();
+  if(!plate||!name)return;
+  const sel=e.target.querySelector('[name=season]'),season=sel.options[sel.selectedIndex].text;
+  const d={plate,name,phone:f.get('phone').trim(),size:f.get('size').trim(),season,note:f.get('note').trim(),rims:!!f.get('rims'),spare:!!f.get('spare')};
+  const btn=$('#saveBtn');btn.disabled=true;status('Mentés…','warn');
+  try{const r=await api('add',d);current={...d,id:r.id,createdAt:r.createdAt,positions:r.positions,tires:{},returnedAt:''};await document.fonts.ready;showPreview(current);e.target.reset();status('Mentve: '+plate+'. Nyomtasd ki a matricákat.','ok');reload()}
+  catch(err){status('Mentési hiba: '+errText(err),'err')}
+  btn.disabled=false;
+});
+
+/* QR beolvasás fotóból */
+async function decode(file){
+  const img=await createImageBitmap(file);
+  for(const max of [1000,1800]){
+    const sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);
+    const r=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r&&r.data)return r.data;
+  }
+  return null;
+}
+function parse(t){
+  t=String(t||'').trim().toUpperCase();let m;
+  if(m=t.match(/[?&]G=([A-Z0-9]{6})-(BE|JE|BH|JH|PK)\b/))return{type:'tire',id:m[1],p:m[2]};
+  if(m=t.match(/[?&]P=([A-Z0-9\-]{1,20})/))return{type:'shelf',code:m[1]};
+  if(t.startsWith('GUMI|')){const [,id,p]=t.split('|');return{type:'tire',id,p}}
+  if(t.startsWith('POLC|'))return{type:'shelf',code:t.slice(5)};
+  if(m=t.match(/^#?([A-Z0-9]{6})-(BE|JE|BH|JH|PK)$/))return{type:'tire',id:m[1],p:m[2]};
+  if(/^[A-Z0-9\-]{1,20}$/.test(t))return{type:'shelf',code:t};return null;
+}
+function scanInput(inp,cb){inp.addEventListener('change',async()=>{const f=inp.files[0];inp.value='';if(!f)return;status('QR-kód olvasása…','warn');let t=null;try{t=await decode(f)}catch(e){}if(!t){status('Nem találtam QR-kódot a képen. Fotózd közelebbről, élesen.','err');return}status('');cb(parse(t))})}
+
+/* polcra tesz */
+async function pickTire(r){
+  const hit=$('#tireHit');
+  if(!r||r.type!=='tire'){hit.innerHTML='<div class="hit">Ez nem gumimatrica kódja.</div>';return}
+  let s=getSet(r.id);if(!s){await reload();s=getSet(r.id)}
+  if(!s){hit.innerHTML='<div class="hit">Nincs ilyen gumi a nyilvántartásban.</div>';return}
+  tireSel={id:s.id,p:r.p};$('#st1').classList.add('done');
+  const cur=s.tires&&s.tires[r.p]&&s.tires[r.p].shelf;
+  hit.innerHTML=`<div class="hit flash"><div class="plt">${esc(s.plate)}</div><div>${esc(s.name)} · <b>${esc(PN[r.p]||r.p)}</b></div><div class="mut">Jelenlegi helye: ${cur?esc(cur):'még nincs polcon'}</div></div>`;
+}
+async function putShelf(code){
+  if(!tireSel){status('Előbb olvasd be a gumi matricáját (1. lépés).','err');return}
+  code=String(code||'').trim().toUpperCase();if(!code)return;
+  const s=getSet(tireSel.id);if(!s)return;
+  const targets=posOf(s);
+  status('Mentés…','warn');
+  try{await api('setShelf',s.id,targets,code);status('✓ '+s.plate+' – mind a '+targets.length+' gumi → '+code,'ok');tireSel=null;$('#tireHit').innerHTML='';$('#st1').classList.remove('done');$('#manTire').value='';$('#manShelf').value='';reload();return true}
+  catch(e){status('Nem sikerült menteni: '+errText(e),'err');return false}
+}
+scanInput($('#scanTire'),pickTire);
+scanInput($('#scanShelf'),r=>r&&r.type==='shelf'?putShelf(r.code):status('Ez nem polc kódja – a polc QR-kódját olvasd be.','err'));
+$('#manTireBtn').addEventListener('click',()=>pickTire(parse($('#manTire').value)));
+$('#manShelfBtn').addEventListener('click',()=>putShelf($('#manShelf').value));
+
+function renderPending(){
+  const p=sets.filter(s=>!isOut(s)&&missing(s).length);
+  $('#pending').innerHTML=p.length?p.map(s=>`<div class="card"><span class="plt">${esc(s.plate)}</span> <span class="mut">${esc(s.name)} · ${esc(dHU(s.createdAt))}</span><div class="chips">${missing(s).map(x=>`<span class="chip no">${esc(PN[x]||x)}</span>`).join('')}</div></div>`).join(''):'<div class="empty">Minden bent lévő gumi a helyén van.</div>';
+}
+
+/* keresés */
+function renderList(){
+  const q=key($('#q').value),st=$('#fst').value;
+  let r=sets.filter(s=>st==='all'||(st==='ki'?isOut(s):!isOut(s)));
+  if(q)r=r.filter(s=>key(s.plate).includes(q)||key(s.name).includes(q)||key(s.phone).includes(q)||Object.values(s.tires||{}).some(t=>t&&t.shelf&&key(t.shelf)===q));
+  if(!sets.length){$('#list').innerHTML='<div class="empty">Még nincs felvett gumi. Az „Új gumi” fülön kezdheted.</div>';return}
+  if(!r.length){$('#list').innerHTML='<div class="empty">Nincs találat.</div>';return}
+  $('#list').innerHTML=r.slice(0,200).map(s=>{const [c,l]=stateOf(s),cf=confirmAct&&confirmAct.id===s.id?confirmAct.act:'';
+    return `<div class="card item" data-id="${esc(s.id)}"><div><span class="plt">${esc(s.plate)}</span><span class="pill ${c}">${l}</span>
+    <div>${esc(s.name)}${s.phone?' · '+esc(s.phone):''}</div>
+    <div class="mut">${esc([s.size,s.season,s.rims?'felnivel':'',s.note].filter(Boolean).join(' · '))} · beérkezett ${esc(dHU(s.createdAt))}${s.returnedAt?' · kiadva '+esc(dHU(s.returnedAt)):''}</div>
+    <div class="chips">${chipsOf(s)}</div></div>
+    <div class="bs">${cf?`<span>${cf==='del'?'Végleg törlöd?':'Biztosan kiadod?'}</span><button class="b ${cf==='del'?'d':''}" data-act="yes">Igen</button><button class="b s" data-act="no">Mégse</button>`
+    :`<button class="b s" data-act="pdf">Matricák</button>${isOut(s)?'<button class="b s" data-act="back">Visszavétel</button>':'<button class="b" data-act="out">Kiadás</button>'}<button class="b d" data-act="del">Törlés</button>`}</div></div>`}).join('');
+}
+$('#q').addEventListener('input',renderList);$('#fst').addEventListener('change',renderList);
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,s=getSet(id),a=b.dataset.act;if(!s)return;
+  try{
+    if(a==='pdf'){await document.fonts.ready;printCanvases(setCanvases(s))}
+    else if(a==='out'||a==='del'){confirmAct={id,act:a};renderList()}
+    else if(a==='no'){confirmAct=null;renderList()}
+    else if(a==='yes'){if(!confirmAct)return;const act=confirmAct.act;confirmAct=null;renderList();if(act==='out'){await api('setReturned',id,true);status('Kiadva: '+s.plate,'ok')}else{await api('remove',id);status('Törölve: '+s.plate,'ok')}reload()}
+    else if(a==='back'){await api('setReturned',id,false);status('Visszavéve: '+s.plate,'ok');reload()}
+  }catch(err){status('A művelet nem sikerült: '+errText(err),'err')}
+});
+function findBy(r){if(!r)return;if(r.type==='tire'){const s=getSet(r.id);$('#q').value=s?s.plate:r.id}else $('#q').value=r.code;$('#fst').value='all';renderList()}
+scanInput($('#scanFind'),findBy);
+
+
+function chipsOf(s){
+  const sh=posOf(s).map(p=>s.tires&&s.tires[p]&&s.tires[p].shelf||'');
+  if(sh.every(x=>x&&x===sh[0]))return `<span class="chip">Polc: ${esc(sh[0])}</span>`;
+  if(sh.every(x=>!x))return '<span class="chip no">Még nincs polcon</span>';
+  return posOf(s).map((p,i)=>`<span class="chip${sh[i]?'':' no'}">${esc(p)}: ${sh[i]?esc(sh[i]):'—'}</span>`).join('');
+}
+
+/* élő, folyamatos kamerás beolvasás */
+const cam=$('#cam'),vid=$('#vid'),cc=document.createElement('canvas'),cx=cc.getContext('2d',{willReadFrequently:true});
+let camStream=null,camOn=false,camHandler=null,lastCode='',lastT=0,camBusy=false;
+const camSay=(m,r,c)=>{$('#camMsg').textContent=m;const e=$('#camRes');e.textContent=r||'';e.className=c||''};
+function camClose(){camOn=false;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}vid.srcObject=null;cam.hidden=true;camHandler=null}
+$('#camClose').addEventListener('click',camClose);
+async function camStart(msg,handler){
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+  camHandler=handler;camSay(msg);cam.hidden=false;vid.srcObject=camStream;try{await vid.play()}catch(e){}
+  camOn=true;lastCode='';loop();
+}
+function loop(){
+  if(!camOn)return;
+  if(!camBusy&&vid.readyState>=2&&vid.videoWidth){
+    const w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,900/Math.max(w,h));cc.width=Math.round(w*k);cc.height=Math.round(h*k);
+    cx.drawImage(vid,0,0,cc.width,cc.height);const r=jsQR(cx.getImageData(0,0,cc.width,cc.height).data,cc.width,cc.height,{inversionAttempts:'dontInvert'});
+    if(r&&r.data&&!(r.data===lastCode&&Date.now()-lastT<3000)){lastCode=r.data;lastT=Date.now();try{navigator.vibrate&&navigator.vibrate(70)}catch(e){}
+      camBusy=true;Promise.resolve(camHandler&&camHandler(r.data)).catch(()=>{}).finally(()=>{camBusy=false;lastT=Date.now()})}
+  }
+  setTimeout(loop,120);
+}
+async function shelvingStep(txt){
+  const r=parse(txt);
+  if(r&&r.type==='tire'){
+    await pickTire(r);
+    if(tireSel){const s=getSet(tireSel.id);camSay('Most a POLC QR-kódja',s.plate+' · '+s.name,'ok')}else camSay('Gumi QR-kódja','Ismeretlen matrica','err');
+  }else if(r&&r.type==='shelf'){
+    if(!tireSel){camSay('Gumi QR-kódja','Előbb a gumi matricáját olvasd be','err');return}
+    const s=getSet(tireSel.id),ok=await putShelf(r.code);
+    camSay('Következő: gumi QR-kódja',ok?'✓ '+s.plate+' → '+r.code:'Nem sikerült menteni',ok?'ok':'err');
+  }else camSay($('#camMsg').textContent,'Ez nem a gumitároló kódja','err');
+}
+let liveOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+async function openCam(msg,handler,fileInput){
+  if(!liveOk){fileInput.click();return}
+  try{await camStart(msg,handler)}catch(e){liveOk=false;camClose();status('A kamera nem érhető el (engedélyezd a böngészőben). Addig fotóval is beolvashatod: nyomd meg újra a gombot.','warn')}
+}
+$('#btnTire').addEventListener('click',()=>openCam(tireSel?'Most a POLC QR-kódja':'Gumi QR-kódja',shelvingStep,$('#scanTire')));
+$('#btnShelf').addEventListener('click',()=>openCam(tireSel?'Most a POLC QR-kódja':'Gumi QR-kódja',shelvingStep,$('#scanShelf')));
+$('#btnFind').addEventListener('click',()=>openCam('QR-kód keresése',t=>{camClose();findBy(parse(t))},$('#scanFind')));
+
+/* telefon kamerájával beolvasott link kezelése (?g=... gumi, ?p=... polc) */
+const PEND='gt-pending';
+function handleLink(){
+  const g=G.g&&parse('?G='+G.g),p=G.p&&parse('?P='+G.p);
+  G.g='';G.p='';
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(!g&&!p)return;
+  document.querySelector('nav button[data-tab=shelf]').click();
+  if(g&&g.type==='tire'){pickTire(g).then(()=>{if(tireSel){store.set(PEND,JSON.stringify({id:tireSel.id,p:tireSel.p,t:Date.now()}));status('Most olvasd be a POLC QR-kódját a telefon kamerájával.','warn')}});return}
+  if(p&&p.type==='shelf'){
+    let pe=null;try{pe=JSON.parse(store.get(PEND)||'null')}catch(e){}
+    store.del(PEND);
+    if(pe&&Date.now()-pe.t<15*60*1000&&getSet(pe.id)){tireSel={id:pe.id,p:pe.p};putShelf(p.code)}
+    else{document.querySelector('nav button[data-tab=find]').click();$('#q').value=p.code;$('#fst').value='act';renderList();status('A(z) '+p.code+' polcon lévő gumik. Polcra rakáshoz előbb a gumi matricáját olvasd be.','warn')}
+  }
+}
+
+/* polccímkék */
+function shelfCodes(){
+  const cu=$('#custom').value.split(',').map(x=>x.normalize('NFD').replace(/[^A-Za-z0-9\-]/g,'').toUpperCase().slice(0,20)).filter(Boolean);if(cu.length)return cu.slice(0,300);
+  const a=($('#rFrom').value||'A').toUpperCase().charCodeAt(0),b=($('#rTo').value||'A').toUpperCase().charCodeAt(0),n=Math.max(1,Math.min(60,+$('#slots').value||1)),out=[];
+  if(!(a>=65&&a<=90&&b>=a&&b<=90))return[];
+  for(let k=a;k<=b;k++)for(let i=1;i<=n;i++)out.push(String.fromCharCode(k)+'-'+String(i).padStart(2,'0'));return out;
+}
+async function shelfPreview(){await document.fonts.ready;const cs=shelfCodes(),box=$('#shelfPrev');box.innerHTML='';cs.slice(0,6).forEach(c=>box.appendChild(shelfLabel(c)));$('#shelfCount').textContent=cs.length?cs.length+' címke'+(cs.length>6?' (az első 6 látszik)':''):'Hibás sortartomány';}
+['#rFrom','#rTo','#slots','#custom'].forEach(s=>$(s).addEventListener('input',shelfPreview));
+$('#shelfPdf').addEventListener('click',async()=>{const cs=shelfCodes();if(cs.length){await document.fonts.ready;printCanvases(cs.map(shelfLabel))}});
+$('#shelfDl').addEventListener('click',async()=>{const cs=shelfCodes();if(cs.length){await document.fonts.ready;pdfCanvases(cs.map(shelfLabel),'polccimkek.pdf')}});
+
+/* indulás */
+const saved=store.get('gt-pin');
+if(saved)login(saved);else{$('#pinBox').hidden=false;status('')}
+renderList();renderPending();
+}
+</script>
+</body></html>
