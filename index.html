@@ -9,11 +9,11 @@ IDEA: gumiraktári kísérőcédula, amit a gumira ragasztanak
 PICTURE: maga a működő eszköz; az élő címke-előnézet a fő kép
 COLOUR and TYPE: aszfaltfekete, figyelmeztető sárga, papírfehér; Barlow Condensed + Barlow
 LAYOUT: fekete fejléc-sáv sárga csíkkal, fülek, egy oszlopos űrlapok, kártyalista */
-:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#131415);--card:light-dark(#fff,#1e2022);--ink:light-dark(#1b1c1e,#f1efe8);--mut:light-dark(#5c5f64,#a5a8ad);--line:light-dark(#dcd8cd,#35383b);--y:#ffc400;--asp:#1b1c1e;--red:light-dark(#b3122b,#ff7777);--ok:light-dark(#2c7a30,#7fd483)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#131415);--card:light-dark(#fff,#1e2022);--ink:light-dark(#1b1c1e,#f1efe8);--mut:light-dark(#5c5f64,#a5a8ad);--line:light-dark(#dcd8cd,#35383b);--y:#f7941d;--asp:#1b1c1e;--red:light-dark(#b3122b,#ff7777);--ok:light-dark(#2c7a30,#7fd483)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--asp);color:#f5f3ec;padding:20px max(4vw,16px) 0;border-bottom:8px solid var(--y);background-image:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(255,196,0,.06) 14px 28px)}
+header{background:var(--asp);color:#f5f3ec;padding:20px max(4vw,16px) 0;border-bottom:8px solid var(--y);background-image:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(247,148,29,.06) 14px 28px)}
 h1{font:800 clamp(32px,6vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
 h1 b{color:var(--y)}
 header p{margin:0 0 16px;color:#c9c6bd;max-width:60ch}
@@ -46,7 +46,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 .empty{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mut)}
 #status{margin:0 0 16px;padding:12px 14px;border-radius:8px;font-weight:600}
 #status:empty{display:none}
-#status.warn{background:light-dark(#fff4cc,#3a3115)}#status.err{background:light-dark(#fde2e4,#3d1a1d);color:var(--red)}#status.ok{background:light-dark(#e3f3e3,#173018);color:var(--ok)}
+#status.warn{background:light-dark(#ffe9cf,#3a3115)}#status.err{background:light-dark(#fde2e4,#3d1a1d);color:var(--red)}#status.ok{background:light-dark(#e3f3e3,#173018);color:var(--ok)}
 .steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
 .step{position:relative;padding-top:44px}
@@ -54,7 +54,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 .step.done{border-color:var(--ok)}
 .scan{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;margin-bottom:10px;font-size:20px}
 .scan input{display:none}
-.hit{background:light-dark(#fff8dd,#2c2614);border-radius:8px;padding:12px;margin-top:10px}
+.hit{background:light-dark(#fff1e0,#2c2614);border-radius:8px;padding:12px;margin-top:10px}
 .plt{font:800 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.03em}
 .list{display:grid;gap:10px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
@@ -63,7 +63,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 .chip{font:600 14px Barlow,sans-serif;border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
 .chip.no{color:var(--red);border-color:currentColor}
 .pill{display:inline-block;font:700 13px Barlow,sans-serif;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle;white-space:nowrap}
-.pill.st{background:light-dark(#e3f3e3,#173018);color:var(--ok)}.pill.pe{background:light-dark(#fff1c2,#3a3115);color:light-dark(#7a5a00,#ffd257)}.pill.ki{background:light-dark(#e9e7e1,#2b2d30);color:var(--mut)}
+.pill.st{background:light-dark(#e3f3e3,#173018);color:var(--ok)}.pill.pe{background:light-dark(#ffe6c7,#3a3115);color:light-dark(#8a4b00,#ffb257)}.pill.ki{background:light-dark(#e9e7e1,#2b2d30);color:var(--mut)}
 .tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;margin-bottom:14px;align-items:end}
 @media(max-width:700px){.tools{grid-template-columns:minmax(0,1fr)}}
 .tools label{margin:0}
