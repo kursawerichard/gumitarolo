@@ -399,8 +399,13 @@ async function camStart(msg,handler){
 function loop(){
   if(!camOn)return;
   if(!camBusy&&vid.readyState>=2&&vid.videoWidth){
-    const w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,900/Math.max(w,h));cc.width=Math.round(w*k);cc.height=Math.round(h*k);
-    cx.drawImage(vid,0,0,cc.width,cc.height);const r=jsQR(cx.getImageData(0,0,cc.width,cc.height).data,cc.width,cc.height,{inversionAttempts:'dontInvert'});
+    /* csak a sárga kereten belüli rész: képernyő-koordináták átszámítása a videó pixeleire (object-fit:cover) */
+    const w=vid.videoWidth,h=vid.videoHeight,cr=vid.getBoundingClientRect(),fr=$('#cam .frame').getBoundingClientRect();
+    const sc=Math.max(cr.width/w,cr.height/h),ox=(cr.width-w*sc)/2,oy=(cr.height-h*sc)/2;
+    let sx=(fr.left-cr.left-ox)/sc,sy=(fr.top-cr.top-oy)/sc,sw=fr.width/sc,sh=fr.height/sc;
+    sx=Math.max(0,sx);sy=Math.max(0,sy);sw=Math.min(sw,w-sx);sh=Math.min(sh,h-sy);
+    const out=Math.round(Math.min(640,sw));cc.width=out;cc.height=Math.round(out*sh/sw);
+    cx.drawImage(vid,sx,sy,sw,sh,0,0,cc.width,cc.height);const r=jsQR(cx.getImageData(0,0,cc.width,cc.height).data,cc.width,cc.height,{inversionAttempts:'dontInvert'});
     if(r&&r.data&&!(r.data===lastCode&&Date.now()-lastT<3000)){lastCode=r.data;lastT=Date.now();try{navigator.vibrate&&navigator.vibrate(70)}catch(e){}
       camBusy=true;Promise.resolve(camHandler&&camHandler(r.data)).catch(()=>{}).finally(()=>{camBusy=false;lastT=Date.now()})}
   }
