@@ -73,6 +73,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 #pinBox{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9;padding:16px}
 #pinBox[hidden]{display:none}#pinBox form{max-width:340px;width:100%}
 #printArea{display:none}
+#printArea table{width:100%;border-collapse:collapse;font:14px Barlow,Arial,sans-serif}#printArea th,#printArea td{border:1px solid #888;padding:6px 8px;text-align:left;vertical-align:top}#printArea h2{font:700 22px Barlow,Arial,sans-serif;margin:0 0 10px}
 #cam{position:fixed;inset:0;background:#000;z-index:20;display:grid;place-items:center;overflow:hidden}
 #cam[hidden]{display:none}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -93,6 +94,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
   <nav role="tablist">
     <button role="tab" data-tab="new" aria-selected="true">Új gumi</button>
     <button role="tab" data-tab="shelf" aria-selected="false">Polcra tesz</button>
+    <button role="tab" data-tab="day" aria-selected="false">Napi lista</button>
     <button role="tab" data-tab="find" aria-selected="false">Keresés</button>
     <button role="tab" data-tab="labels" aria-selected="false">Polccímkék</button>
   </nav>
@@ -146,6 +148,17 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
   </div>
   <h3 style="margin-top:28px">Polcra várnak</h3>
   <div id="pending" class="list"></div>
+</section>
+
+<section id="tab-day" hidden>
+  <h2>Napi lista – mit kell előkészíteni?</h2>
+  <div class="card hint">A Google Naptár foglalásaiból: akinek a foglalásában szerepel a rendszáma, annak a gumija ide kerül a polchellyel együtt.</div>
+  <div class="tools">
+    <label><span>Nap</span><input id="dDate" type="date"></label>
+    <label><span>Sorrend</span><select id="dSort"><option value="shelf">Polc szerint (felhozáshoz)</option><option value="time">Időrendben</option></select></label>
+    <div class="bs"><button class="b s" id="dToday" type="button">Ma</button><button class="b s" id="dTomorrow" type="button">Holnap</button><button class="b" id="dPrint" type="button">Nyomtatás</button></div>
+  </div>
+  <div id="dayList" class="list"></div>
 </section>
 
 <section id="tab-find" hidden>
@@ -217,6 +230,7 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='tab-'+b.dataset.tab);
   if(b.dataset.tab==='labels')shelfPreview();
+  if(b.dataset.tab==='day')loadDay();
 }));
 
 const getSet=id=>sets.find(s=>s.id===id);
@@ -447,6 +461,36 @@ function handleLink(){
     else{document.querySelector('nav button[data-tab=find]').click();$('#q').value=p.code;$('#fst').value='act';renderList();status('A(z) '+p.code+' polcon lévő gumik. Polcra rakáshoz előbb a gumi matricáját olvasd be.','warn')}
   }
 }
+
+/* napi lista a naptár foglalásaiból */
+let dayData=[];
+const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'});
+$('#dDate').value=ymd(new Date());
+const DST={ok:['st','Polcon'],noshelf:['pe','Nincs polcra téve'],out:['ki','Már kiadva'],none:['ki','Nincs tárolt gumija']};
+const shOf=x=>x.shelves&&x.shelves.length?x.shelves.join(', '):'—';
+async function loadDay(){
+  const d=$('#dDate').value;if(!d||!PIN)return;
+  $('#dayList').innerHTML='<div class="empty">Foglalások betöltése…</div>';
+  try{dayData=await api('day',d);renderDay()}catch(e){dayData=[];$('#dayList').innerHTML='<div class="empty">Nem sikerült betölteni: '+esc(errText(e))+'</div>'}
+}
+function dayRows(){const r=dayData.slice(),k=x=>x.shelves&&x.shelves[0]||'';if($('#dSort').value==='shelf')r.sort((a,b)=>(!k(a))-(!k(b))||k(a).localeCompare(k(b),'hu',{numeric:true})||a.time.localeCompare(b.time));return r}
+function renderDay(){
+  const r=dayRows(),n=r.filter(x=>x.status==='ok').length;
+  if(!r.length){$('#dayList').innerHTML='<div class="empty">Erre a napra nincs olyan foglalás, amiben rendszám szerepel.</div>';return}
+  $('#dayList').innerHTML=`<p class="mut">${r.length} foglalás · ${n} szett van polcon</p>`+r.map(x=>{const [c,l]=DST[x.status]||DST.none;
+    return `<div class="card"><span class="plt">${esc(shOf(x))}</span><span class="pill ${c}">${l}</span>
+    <div><b>${esc(x.time)}</b> · <b>${esc(x.plate)}</b>${x.name?' · '+esc(x.name):''}</div>
+    <div class="mut">${esc([x.size,x.season,x.rims?'felnivel':''].filter(Boolean).join(' · ')||x.title||'')}</div></div>`}).join('');
+}
+$('#dDate').addEventListener('change',loadDay);$('#dSort').addEventListener('change',renderDay);
+$('#dToday').addEventListener('click',()=>{$('#dDate').value=ymd(new Date());loadDay()});
+$('#dTomorrow').addEventListener('click',()=>{$('#dDate').value=ymd(new Date(Date.now()+864e5));loadDay()});
+$('#dPrint').addEventListener('click',()=>{
+  const r=dayRows();if(!r.length)return;const pa=$('#printArea');
+  $('#pageStyle').textContent='@page{size:A4;margin:12mm}';pa.className='txt';
+  pa.innerHTML=`<h2>Napi lista – ${esc($('#dDate').value.replace(/-/g,'.'))}.</h2><table><tr><th>Polc</th><th>Idő</th><th>Rendszám</th><th>Vevő</th><th>Gumi</th><th>✓</th></tr>${r.map(x=>`<tr><td><b>${esc(shOf(x))}</b></td><td>${esc(x.time)}</td><td>${esc(x.plate)}</td><td>${esc(x.name||'')}</td><td>${esc([x.size,x.season,x.rims?'felnivel':''].filter(Boolean).join(' · ')||(DST[x.status]||DST.none)[1])}</td><td></td></tr>`).join('')}</table>`;
+  setTimeout(()=>window.print(),100);
+});
 
 /* polccímkék */
 function shelfCodes(){
