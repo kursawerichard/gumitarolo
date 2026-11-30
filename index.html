@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gumitároló</title>
+<title>Gumitározó</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -84,11 +84,11 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 #camTorch{background:#fff;color:#1b1c1e;border-color:#fff}#camTorch.on{background:var(--y);border-color:var(--y)}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea img{display:block;break-after:page;page-break-after:always}#printArea.a4 img{display:inline-block;break-after:auto;page-break-after:auto;vertical-align:top}}
 </style><style id="pageStyle"></style></head><body>
-<div id="pinBox"><form class="card" id="pinForm"><h2>Gumitároló</h2><label><span>PIN-kód</span><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label><p id="pinErr" class="mut"></p><button class="b">Belépés</button></form></div>
+<div id="pinBox"><form class="card" id="pinForm"><h2>Gumitározó</h2><label><span>PIN-kód</span><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label><p id="pinErr" class="mut"></p><button class="b">Belépés</button></form></div>
 <div id="printArea"></div>
 <div id="cam" hidden><video id="vid" playsinline muted></video><div class="frame"></div><p id="camMsg"></p><p id="camRes"></p><div id="camBar"><button class="b" id="camTorch" type="button" hidden>Vaku</button><button class="b" id="camClose" type="button">Bezárás</button></div></div>
 <header>
-  <h1>Gumi<b>tároló</b></h1>
+  <h1>Gumi<b>tározó</b></h1>
   <p>Felvétel, matricanyomtatás, polcra helyezés és keresés egy helyen. Kréta és kézi táblázat nélkül.</p>
   <nav role="tablist">
     <button role="tab" data-tab="new" aria-selected="true">Új gumi</button>
@@ -419,7 +419,7 @@ async function shelvingStep(txt){
     if(!tireSel){camSay('Gumi QR-kódja','Előbb a gumi matricáját olvasd be','err');return}
     const s=getSet(tireSel.id),ok=await putShelf(r.code);
     camSay('Következő: gumi QR-kódja',ok?'✓ '+s.plate+' → '+r.code:'Nem sikerült menteni',ok?'ok':'err');
-  }else camSay($('#camMsg').textContent,'Ez nem a gumitároló kódja','err');
+  }else camSay($('#camMsg').textContent,'Ez nem a Gumitározó kódja','err');
 }
 let liveOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 async function openCam(msg,handler,fileInput){
