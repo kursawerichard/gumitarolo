@@ -130,19 +130,18 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 
 <section id="tab-shelf" hidden>
   <h2>Polcra helyezés</h2>
-  <div class="card hint"><b>Folyamatos beolvasás:</b> nyomd meg a gombot, és a kamera nyitva marad. Gumi matricája → polc kódja → mentve, és máris jöhet a következő autó. A végén a Bezárás gombbal állj le.</div>
+  <div class="card hint"><b>Egy gomb, végig nyitott kamera:</b> olvasd be a gumi matricáját, a kamera magától a polc kódjára vár, utána mentés, és jöhet a következő autó. A végén a Bezárás gombbal állj le.</div>
   <div class="steps">
     <div class="card step" id="st1" data-n="1">
       <h3>Olvasd be az egyik gumi matricáját</h3>
-      <button class="b scan" type="button" id="btnTire">Beolvasás indítása (kamera)</button><input type="file" accept="image/*" capture="environment" id="scanTire" hidden>
+      <button class="b scan" type="button" id="btnTire">Beolvasás indítása (kamera)</button><input type="file" accept="image/*" capture="environment" id="scanShelf" hidden><input type="file" accept="image/*" capture="environment" id="scanTire" hidden>
       <div class="row"><input id="manTire" placeholder="vagy írd be: K7Q2MX-BE" maxlength="12"><button class="b s" id="manTireBtn" type="button">Keresés</button></div>
       <div id="tireHit"></div>
     </div>
     <div class="card step" id="st2" data-n="2">
       <h3>Olvasd be a polc kódját</h3>
-      <button class="b scan" type="button" id="btnShelf">Polc QR-kód beolvasása</button><input type="file" accept="image/*" capture="environment" id="scanShelf" hidden>
       <div class="row"><input id="manShelf" placeholder="vagy írd be: A-03" maxlength="12"><button class="b s" id="manShelfBtn" type="button">Mentés</button></div>
-      <p class="mut">Az autó összes gumija erre a polchelyre kerül.</p>
+      <p class="mut">A kamera a gumi után magától a polc kódját várja. Az autó összes gumija erre a polchelyre kerül.</p>
     </div>
   </div>
   <h3 style="margin-top:28px">Polcra várnak</h3>
@@ -319,7 +318,7 @@ async function pickTire(r){
   if(!r||r.type!=='tire'){hit.innerHTML='<div class="hit">Ez nem gumimatrica kódja.</div>';return}
   let s=getSet(r.id);if(!s){await reload();s=getSet(r.id)}
   if(!s){hit.innerHTML='<div class="hit">Nincs ilyen gumi a nyilvántartásban.</div>';return}
-  tireSel={id:s.id,p:r.p};$('#st1').classList.add('done');
+  tireSel={id:s.id,p:r.p};$('#st1').classList.add('done');btnLabel();
   const cur=s.tires&&s.tires[r.p]&&s.tires[r.p].shelf;
   hit.innerHTML=`<div class="hit flash"><div class="plt">${esc(s.plate)}</div><div>${esc(s.name)} · <b>${esc(PN[r.p]||r.p)}</b></div><div class="mut">Jelenlegi helye: ${cur?esc(cur):'még nincs polcon'}</div></div>`;
 }
@@ -329,7 +328,7 @@ async function putShelf(code){
   const s=getSet(tireSel.id);if(!s)return;
   const targets=posOf(s);
   status('Mentés…','warn');
-  try{await api('setShelf',s.id,targets,code);status('✓ '+s.plate+' – mind a '+targets.length+' gumi → '+code,'ok');tireSel=null;$('#tireHit').innerHTML='';$('#st1').classList.remove('done');$('#manTire').value='';$('#manShelf').value='';reload();return true}
+  try{await api('setShelf',s.id,targets,code);status('✓ '+s.plate+' – mind a '+targets.length+' gumi → '+code,'ok');tireSel=null;$('#tireHit').innerHTML='';$('#st1').classList.remove('done');$('#manTire').value='';$('#manShelf').value='';btnLabel();reload();return true}
   catch(e){status('Nem sikerült menteni: '+errText(e),'err');return false}
 }
 scanInput($('#scanTire'),pickTire);
@@ -425,10 +424,11 @@ async function shelvingStep(txt){
 let liveOk=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 async function openCam(msg,handler,fileInput){
   if(!liveOk){fileInput.click();return}
-  try{await camStart(msg,handler)}catch(e){liveOk=false;camClose();status('A kamera nem érhető el (engedélyezd a böngészőben). Addig fotóval is beolvashatod: nyomd meg újra a gombot.','warn')}
+  try{await camStart(msg,handler)}catch(e){liveOk=false;camClose();btnLabel();status('A kamera nem érhető el (engedélyezd a böngészőben). Addig fotóval is beolvashatod: nyomd meg újra a gombot.','warn')}
 }
-$('#btnTire').addEventListener('click',()=>openCam(tireSel?'Most a POLC QR-kódja':'Gumi QR-kódja',shelvingStep,$('#scanTire')));
-$('#btnShelf').addEventListener('click',()=>openCam(tireSel?'Most a POLC QR-kódja':'Gumi QR-kódja',shelvingStep,$('#scanShelf')));
+$('#btnTire').addEventListener('click',()=>openCam(tireSel?'Most a POLC QR-kódja':'Gumi QR-kódja',shelvingStep,tireSel?$('#scanShelf'):$('#scanTire')));
+/* fotós tartalék mód: a gomb felirata követi, hogy épp gumit vagy polcot kell fotózni */
+function btnLabel(){$('#btnTire').textContent=liveOk?'Beolvasás indítása (kamera)':(tireSel?'Polc QR-kódjának fotózása':'Gumi matricájának fotózása')}
 $('#btnFind').addEventListener('click',()=>openCam('QR-kód keresése',t=>{camClose();findBy(parse(t))},$('#scanFind')));
 
 /* telefon kamerájával beolvasott link kezelése (?g=... gumi, ?p=... polc) */
