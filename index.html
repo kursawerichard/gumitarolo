@@ -121,7 +121,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
     <div class="card">
       <h2>Matricák</h2>
       <div id="preview"><div class="empty">Mentés után itt jelennek meg a kerekek matricái: bal első, jobb első, bal hátsó, jobb hátsó.</div></div>
-      <label><span>Nyomtatási formátum</span><select id="fmt"><option value="100x50">Címkenyomtató – 100 × 50 mm, laponként 1 címke</option><option value="a4">A4 matricaív – 105 × 74 mm, 8 címke/ív</option></select></label>
+      <label><span>Nyomtatási formátum</span><select id="fmt"><option value="100x50">Címkenyomtató – 100 × 50 mm, laponként 1 címke</option><option value="ql62">Brother QL – 62 mm-es szalag, 100 mm hosszú címke</option><option value="a4">A4 matricaív – 105 × 74 mm, 8 címke/ív</option></select></label>
       <div class="bs"><button class="b" id="pdfBtn" disabled>Matricák nyomtatása</button><button class="b s" id="pdfDl" disabled>PDF letöltése</button></div>
       <p class="mut">A nyomtatási ablakban válaszd a címkenyomtatót, a margó legyen „Nincs”, a méretezés 100%. Gumira időjárásálló, erős ragasztású címke kell.</p>
     </div>
@@ -226,7 +226,7 @@ const missing=s=>posOf(s).filter(p=>!(s.tires&&s.tires[p]&&s.tires[p].shelf));
 const stateOf=s=>isOut(s)?['ki','Kiadva']:missing(s).length?['pe','Polcra vár']:['st','Tárolva'];
 
 /* címke rajzolás */
-const FMT={'100x50':[100,50],'a4':[105,74.25]};
+const FMT={'100x50':[100,50],'ql62':[100,62],'a4':[105,74.25]};
 const fmt=()=>$('#fmt').value;
 function fit(ctx,txt,max,size,weight,fam){let s=size;do{ctx.font=`${weight} ${s}px ${fam}`;if(ctx.measureText(txt).width<=max)break;s-=2}while(s>8);return s}
 function drawQR(ctx,text,x,y,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=size/n;ctx.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))ctx.fillRect(Math.floor(x+k*c),Math.floor(y+r*c),Math.ceil(c),Math.ceil(c))}
@@ -263,7 +263,7 @@ function printCanvases(cs){
 }
 function pdfCanvases(cs,name){
   const {jsPDF}=window.jspdf,[w,h]=FMT[fmt()];let pdf;
-  if(fmt()==='100x50'){pdf=new jsPDF({orientation:'landscape',unit:'mm',format:[w,h]});cs.forEach((c,i)=>{if(i)pdf.addPage([w,h],'landscape');pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,w,h)})}
+  if(fmt()!=='a4'){pdf=new jsPDF({orientation:'landscape',unit:'mm',format:[w,h]});cs.forEach((c,i)=>{if(i)pdf.addPage([w,h],'landscape');pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,w,h)})}
   else{pdf=new jsPDF({unit:'mm',format:'a4'});cs.forEach((c,i)=>{const k=i%8;if(i&&!k)pdf.addPage();pdf.addImage(c.toDataURL('image/png'),'PNG',(k%2)*w,Math.floor(k/2)*h,w,h)})}
   pdf.save(name);
 }
