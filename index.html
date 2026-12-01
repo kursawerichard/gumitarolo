@@ -465,7 +465,7 @@ function handleLink(){
 /* napi lista a naptár foglalásaiból */
 let dayData=[];
 const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'});
-$('#dDate').value=ymd(new Date());
+$('#dDate').value=ymd(new Date(Date.now()+864e5));
 const DST={ok:['st','Polcon'],noshelf:['pe','Nincs polcra téve'],out:['ki','Már kiadva'],none:['ki','Nincs tárolt gumija']};
 const shOf=x=>x.shelves&&x.shelves.length?x.shelves.join(', '):'—';
 async function loadDay(){
