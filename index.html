@@ -69,6 +69,54 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
 .tools label{margin:0}
 .hi{outline:3px solid var(--y)}
 .hint{margin:0 0 16px;border-left:6px solid var(--y)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:800 40px/1 "Barlow Condensed",sans-serif;margin-bottom:4px}
+.stat.free{border:2px solid var(--ok)}.stat.free b{color:var(--ok)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--y)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:0 0 12px;color:var(--mut)}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:2px solid var(--line)}
+.legend .lf{border-color:var(--ok);background:light-dark(#eef8ee,#15261a)}.legend .lp{background:light-dark(#ffe6c7,#3a3115);border-color:var(--y)}.legend .lu{background:var(--y);border-color:var(--y)}.legend .lh{outline:3px solid #1565c0;outline-offset:1px}.legend .lw{background:#4a4d52;border-color:#4a4d52}.legend .ld{background:light-dark(#d9ecff,#17304a);border-color:#1565c0}
+.planwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:light-dark(#faf9f5,#17181a);padding:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.plan{display:grid;gap:3px;width:max-content}
+.gc{width:var(--cs);height:var(--cs);border-radius:5px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1 "Barlow Condensed",sans-serif;color:var(--ink);padding:1px;overflow:hidden;text-align:center;user-select:none;-webkit-user-select:none}
+.gc small{font:600 10px/1.1 Barlow,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc.aisle{background:transparent;border:1px dashed light-dark(#e6e2d8,#26282b)}
+.gc.wall{background:#4a4d52;border-color:#4a4d52}
+.gc.door{background:light-dark(#d9ecff,#17304a);border-color:#1565c0;color:#1565c0;font-size:11px}
+.gc.sh{cursor:pointer;border-width:2px}
+.gc.free{background:light-dark(#eef8ee,#15261a);border-color:var(--ok);color:var(--ok)}
+.gc.part{background:light-dark(#ffe6c7,#3a3115);border-color:var(--y)}
+.gc.full{background:var(--y);border-color:var(--y);color:var(--asp)}
+.gc.hl{outline:4px solid #1565c0;outline-offset:1px;position:relative;z-index:1}
+.gc.sel{box-shadow:0 0 0 3px var(--asp) inset}
+.plan.edit{touch-action:none;cursor:crosshair}
+.plan.edit .gc.sh{background:light-dark(#fff1e0,#2c2614);border-color:var(--y);color:var(--ink);cursor:crosshair}
+.etools{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.tgroup{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.tgroup label{margin:0;width:110px}
+.tool{font:700 17px "Barlow Condensed",sans-serif;min-height:48px;padding:8px 16px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tool.on{background:var(--asp);color:var(--y);border-color:var(--asp)}
+.rowpick{width:86px!important}
+.mrow{margin:0 0 16px}
+.mrow h3{margin:0 0 6px;font:700 22px "Barlow Condensed",sans-serif}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.cells .gc{width:auto;height:62px;font-size:20px}.cells .gc small{font-size:12px}
+#mapInfo{margin-top:8px}
+.gc.rack{justify-content:flex-start;gap:2px;padding:3px;height:var(--ch);background:var(--card);border:2px solid var(--line);cursor:pointer}
+.gc.rack>b{font:800 13px/1 "Barlow Condensed",sans-serif}
+.lv{flex:1;width:100%;border-radius:3px;display:flex;align-items:center;justify-content:center;font:700 10px/1 Barlow,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:0}
+.lv.free{background:light-dark(#eef8ee,#15261a);border:1px dashed var(--ok);color:var(--ok)}
+.lv.part{background:light-dark(#ffe6c7,#3a3115);border:1px solid var(--y)}
+.lv.full{background:var(--y);color:var(--asp)}
+.lv.hl{outline:3px solid #1565c0;outline-offset:0}
+.gc.rack.hl{border-color:#1565c0}
+.gc.rack.sel{box-shadow:0 0 0 3px var(--asp)}
+.plan .gc{height:var(--ch,var(--cs))}
+.lvls{display:grid;gap:6px;margin-top:10px}
+.lvrow{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.lvrow.full{border-color:var(--y);background:light-dark(#fff1e0,#2c2614)}
+.lvrow .plt{font-size:20px}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .9s ease-out}@keyframes fl{from{background:var(--y)}}}
 #pinBox{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9;padding:16px}
 #pinBox[hidden]{display:none}#pinBox form{max-width:340px;width:100%}
@@ -95,6 +143,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
     <button role="tab" data-tab="new" aria-selected="true">Új gumi</button>
     <button role="tab" data-tab="shelf" aria-selected="false">Polcra tesz</button>
     <button role="tab" data-tab="day" aria-selected="false">Napi lista</button>
+    <button role="tab" data-tab="map" aria-selected="false">Raktár</button>
     <button role="tab" data-tab="find" aria-selected="false">Keresés</button>
     <button role="tab" data-tab="labels" aria-selected="false">Polccímkék</button>
   </nav>
@@ -161,6 +210,43 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
   <div id="dayList" class="list"></div>
 </section>
 
+<section id="tab-map" hidden>
+  <h2>Raktár</h2>
+  <div id="mapView">
+    <div class="stats" id="mapStats"></div>
+    <div class="tools">
+      <label><span>Rendszám vagy név keresése a térképen</span><input id="mapQ" type="search" placeholder="pl. ABC123, Kovács"></label>
+      <label><span>Kiemelés</span><select id="mapHi"><option value="">Nincs</option><option value="tom">Holnapi foglalások</option></select></label>
+      <div class="bs"><button class="b s" id="mapMode" type="button">Lista nézet</button><button class="b" id="mapEdit" type="button">Raktár rajzolása</button></div>
+    </div>
+    <div class="legend"><span><i class="lf"></i>Szabad</span><span><i class="lp"></i>Részben foglalt</span><span><i class="lu"></i>Foglalt</span><span><i class="lh"></i>Kiemelt</span><span class="mut">Egy négyzet = egy polc, a sávok a szintek (alul az 1.)</span><span><i class="lw"></i>Fal</span><span><i class="ld"></i>Ajtó</span></div>
+    <div id="map"></div>
+    <div id="mapInfo"></div>
+  </div>
+
+  <div id="mapEditor" hidden>
+    <div class="card hint"><b>Így rajzolj:</b> egy négyzet = egy polcállvány (Salgó polc). Válaszd ki, mit rajzolsz (pl. <b>Polc, A sor</b>), majd húzd végig az ujjad vagy az egeret a rácson. Az állványok számozása magától megy balról jobbra, fentről lefelé (A-01, A-02…), a szintek pedig alulról felfelé: <b>A-01-1</b> a legalsó szint. Mentés után a „Polccímkék a rajz alapján” gombbal kinyomtathatod a szintek QR-kódjait.</div>
+    <div class="etools">
+      <div class="tgroup" id="toolBtns">
+        <button type="button" class="tool on" data-t="shelf">Polc</button>
+        <label class="rowpick"><span>sor</span><select id="eRow"></select></label>
+        <button type="button" class="tool" data-t="w">Fal</button>
+        <button type="button" class="tool" data-t="d">Ajtó</button>
+        <button type="button" class="tool" data-t=".">Radír</button>
+      </div>
+      <div class="tgroup">
+        <label><span>Szélesség</span><input id="eW" type="number" min="3" max="40"></label>
+        <label><span>Magasság</span><input id="eH" type="number" min="3" max="40"></label>
+        <label><span>Szint / polc</span><input id="eLev" type="number" min="1" max="8" title="Hány szintes egy polcállvány"></label>
+        <label><span>Autó / szint</span><input id="eCap" type="number" min="1" max="6" title="Hány autó gumija (4 db) fér egy szintre"></label>
+      </div>
+    </div>
+    <div class="planwrap"><div id="editGrid" class="plan edit"></div></div>
+    <p class="mut" id="eSum"></p>
+    <div class="bs"><button class="b" id="eSave" type="button">Mentés</button><button class="b s" id="eCancel" type="button">Mégse</button><button class="b s" id="eLabels" type="button">Polccímkék a rajz alapján</button><button class="b d" id="eClear" type="button">Rács törlése</button><span class="mut" id="eMsg"></span></div>
+  </div>
+</section>
+
 <section id="tab-find" hidden>
   <h2>Keresés és kiadás</h2>
   <div class="tools">
@@ -217,7 +303,7 @@ async function login(p){
 $('#pinForm').addEventListener('submit',e=>{e.preventDefault();login($('#pin').value.trim())});
 async function reload(){
   if(busy)return;busy=true;
-  try{sets=await api('list');status('');renderList();renderPending();}
+  try{sets=await api('list');status('');renderList();renderPending();renderMap();}
   catch(e){status('Nem sikerült betölteni: '+errText(e),'err')}
   busy=false;
 }
@@ -231,6 +317,7 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='tab-'+b.dataset.tab);
   if(b.dataset.tab==='labels')shelfPreview();
   if(b.dataset.tab==='day')loadDay();
+  if(b.dataset.tab==='map')openMap();
 }));
 
 const getSet=id=>sets.find(s=>s.id===id);
@@ -491,6 +578,97 @@ $('#dPrint').addEventListener('click',()=>{
   pa.innerHTML=`<h2>Napi lista – ${esc($('#dDate').value.replace(/-/g,'.'))}.</h2><table><tr><th>Polc</th><th>Idő</th><th>Rendszám</th><th>Vevő</th><th>Gumi</th><th>✓</th></tr>${r.map(x=>`<tr><td><b>${esc(shOf(x))}</b></td><td>${esc(x.time)}</td><td>${esc(x.plate)}</td><td>${esc(x.name||'')}</td><td>${esc([x.size,x.season,x.rims?'felnivel':''].filter(Boolean).join(' · ')||(DST[x.status]||DST.none)[1])}</td><td></td></tr>`).join('')}</table>`;
   setTimeout(()=>window.print(),100);
 });
+
+/* raktár: rajzolt alaprajz + foglaltság (egy négyzet = egy polcállvány, szintekkel) */
+let layout=null,mapTom=null,mapSel='',mapList=false,edit=null;
+const pad2=n=>String(n).padStart(2,'0');
+function gridFromV1(l){l=l||{from:'A',to:'D',slots:10};const g=[],w=Math.max(3,l.slots+2);g.push('.'.repeat(w));
+  for(let c=l.from.charCodeAt(0);c<=l.to.charCodeAt(0);c++){g.push('.'+String.fromCharCode(c).repeat(l.slots)+'.');g.push('.'.repeat(w))}return g}
+const curGrid=()=>layout&&layout.grid?layout.grid:gridFromV1(layout&&layout.from?layout:null);
+const curLev=()=>layout&&layout.levels||4;
+const curCap=()=>layout&&layout.grid?(layout.cap||1):1;
+/* állványkódok: betűnként olvasási sorrendben (A-01, A-02…); szintkód: A-01-1 (legalsó) */
+function codesOf(grid){const at={},rows={},cnt={};grid.forEach((line,y)=>[...line].forEach((ch,x)=>{if(ch>='A'&&ch<='Z'){cnt[ch]=(cnt[ch]||0)+1;const c=ch+'-'+pad2(cnt[ch]);at[x+','+y]=c;(rows[ch]=rows[ch]||[]).push(c)}}));return{at,rows}}
+function levelCodes(grid,lev){const out=[];const{rows}=codesOf(grid);Object.keys(rows).sort().forEach(r=>rows[r].forEach(c=>{for(let i=1;i<=lev;i++)out.push(c+'-'+i)}));return out}
+function occupancy(){const m={};sets.filter(s=>!isOut(s)).forEach(s=>{const cs=posOf(s).map(p=>s.tires&&s.tires[p]&&s.tires[p].shelf).filter(Boolean);cs.filter((c,i)=>cs.indexOf(c)===i).forEach(c=>(m[c]=m[c]||[]).push(s))});return m}
+async function openMap(){renderMap();if(layout)return;try{layout=await api('getLayout')}catch(e){}renderMap();if(!layout||!layout.grid)status('Rajzold le a raktárat a „Raktár rajzolása” gombbal.','warn')}
+function cellSize(w){const avail=Math.min(($('main').clientWidth||900)-40,1100);return Math.max(46,Math.min(80,Math.floor((avail-w*3)/w)))}
+/* egy állvány állapota szintenként */
+function rackInfo(c,o,lev,cap,q){const lv=[];let used=0;for(let i=lev;i>=1;i--){const list=o[c+'-'+i]||[],n=list.length;used+=Math.min(n,cap);
+    lv.push({i,list,n,cls:n===0?'free':n>=cap?'full':'part',hl:(q&&list.some(s=>key(s.plate+' '+s.name).includes(q)))||(mapTom&&mapTom.has(c+'-'+i))})}
+  const loose=o[c]||[];/* szint nélkül polcra tett (régi kód) */
+  const hl=lv.some(l=>l.hl)||(q&&loose.some(s=>key(s.plate+' '+s.name).includes(q)))||(mapTom&&mapTom.has(c));
+  return{lv,loose,used:Math.min(lev*cap,used+loose.length),total:lev*cap,hl}}
+function rackHtml(c,o,lev,cap,q,label){const r=rackInfo(c,o,lev,cap,q),fr=r.total-r.used;
+  return `<div class="gc rack${r.hl?' hl':''}${c===mapSel?' sel':''}" role="button" tabindex="0" data-c="${esc(c)}" title="${esc(c)}: ${fr} szabad szint">
+    <b>${esc(label||c)}</b>${r.lv.map(l=>`<span class="lv ${l.cls}${l.hl?' hl':''}">${esc(l.n?l.list[0].plate.replace(/[\s-]/g,''):'')}</span>`).join('')}${r.loose.length?`<small>+${r.loose.length} szint nélkül</small>`:''}</div>`}
+function renderMap(){
+  if($('#tab-map').hidden||!$('#mapEditor').hidden)return;
+  const grid=curGrid(),lev=curLev(),cap=curCap(),{at,rows}=codesOf(grid),o=occupancy(),q=key($('#mapQ').value),racks=Object.values(at);
+  let total=0,used=0;racks.forEach(c=>{const r=rackInfo(c,o,lev,cap,'');total+=r.total;used+=r.used});
+  const known=new Set();racks.forEach(c=>{known.add(c);for(let i=1;i<=lev;i++)known.add(c+'-'+i)});
+  const other=Object.keys(o).filter(c=>!known.has(c)).sort((a,b)=>a.localeCompare(b,'hu',{numeric:true}));
+  const free=total-used,pct=total?Math.round(used/total*100):0,stored=sets.filter(s=>!isOut(s)).length;
+  $('#mapStats').innerHTML=`<div class="stat free"><b>${free}</b>szabad szint (1 szint = 1 autó gumija)</div><div class="stat"><b>${used}</b>foglalt / ${total}</div><div class="stat"><b>${pct}%</b>telítettség<div class="bar"><i style="width:${pct}%"></i></div></div><div class="stat"><b>${racks.length}</b>polcállvány, ${lev} szintes</div>`;
+  $('#mapMode').textContent=mapList?'Alaprajz nézet':'Lista nézet';
+  let html='';
+  if(!mapList){const w=grid[0].length,cs=cellSize(w);
+    html=`<div class="planwrap"><div class="plan" style="--cs:${cs}px;--ch:${Math.round(cs*(lev>2?1.5:1))}px;grid-template-columns:repeat(${w},var(--cs))">${grid.map((line,y)=>[...line].map((ch,x)=>{const c=at[x+','+y];
+      if(c)return rackHtml(c,o,lev,cap,q);if(ch==='w')return '<div class="gc wall"></div>';if(ch==='d')return '<div class="gc door">AJTÓ</div>';return '<div class="gc aisle"></div>'}).join('')).join('')}</div></div>`;
+  }else{html=Object.keys(rows).sort().map(r=>{const fr=rows[r].reduce((a,c)=>{const i=rackInfo(c,o,lev,cap,'');return a+i.total-i.used},0);
+    return `<div class="mrow"><h3>${esc(r)} sor <span class="mut">· ${fr} szabad szint / ${rows[r].length*lev*cap}</span></h3><div class="plan" style="--cs:74px;--ch:${lev>2?110:74}px;grid-template-columns:repeat(auto-fill,var(--cs));width:auto">${rows[r].map(c=>rackHtml(c,o,lev,cap,q)).join('')}</div></div>`}).join('')}
+  if(other.length)html+=`<div class="mrow"><h3>Nincs a rajzon <span class="mut">· ezeken a polckódokon is van gumi</span></h3><div class="chips">${other.map(c=>`<span class="chip" role="button" tabindex="0" data-c="${esc(c)}" style="cursor:pointer">${esc(c)} · ${esc(o[c].map(s=>s.plate).join(', '))}</span>`).join('')}</div></div>`;
+  if(!racks.length&&!other.length)html='<div class="empty">Még nincs polc a rajzon. Kattints a „Raktár rajzolása” gombra.</div>';
+  $('#map').innerHTML=html;renderMapInfo(o,lev);
+}
+function renderMapInfo(o,lev){
+  if(!mapSel){$('#mapInfo').innerHTML='<div class="empty">Koppints egy polcra, és itt látod szintenként, kinek a gumija van rajta.</div>';return}
+  const isRack=/^[A-Z]-\d\d$/.test(mapSel)&&Object.values(codesOf(curGrid()).at).includes(mapSel);
+  const one=s=>`<div><b>${esc(s.plate)}</b>${s.name?' · '+esc(s.name):''}<div class="mut">${esc([s.size,s.season,s.rims?'felnivel':'',s.phone].filter(Boolean).join(' · '))}</div></div>`;
+  let body='';
+  if(isRack){for(let i=lev;i>=1;i--){const l=o[mapSel+'-'+i]||[];body+=`<div class="lvrow${l.length?' full':''}"><span class="plt">${i}. szint</span><div>${l.length?l.map(one).join(''):'<span class="mut">szabad</span>'}<div class="mut" style="font-size:12px">kód: ${esc(mapSel+'-'+i)}</div></div></div>`}
+    const loose=o[mapSel]||[];if(loose.length)body+=`<div class="lvrow"><span class="plt">?</span><div>${loose.map(one).join('')}<div class="mut" style="font-size:12px">szint nélkül tárolva (${esc(mapSel)})</div></div></div>`}
+  else body=(o[mapSel]||[]).map(s=>`<div class="lvrow full"><span class="plt">·</span>${one(s)}</div>`).join('')||'<span class="mut">Itt nincs gumi.</span>';
+  $('#mapInfo').innerHTML=`<div class="card"><span class="plt">${esc(mapSel)}</span><div class="lvls">${body}</div><div class="bs" style="margin-top:12px"><button class="b s" type="button" id="mapToFind">Megnyitás a keresésben</button></div></div>`;
+}
+const pickCell=e=>{const b=e.target.closest('[data-c]');if(!b)return;mapSel=mapSel===b.dataset.c?'':b.dataset.c;renderMap();if(mapSel)$('#mapInfo').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#map').addEventListener('click',pickCell);$('#map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickCell(e)}});
+$('#mapInfo').addEventListener('click',e=>{if(e.target.id!=='mapToFind')return;document.querySelector('nav button[data-tab=find]').click();$('#q').value=mapSel;$('#fst').value='act';renderList()});
+$('#mapQ').addEventListener('input',renderMap);
+$('#mapMode').addEventListener('click',()=>{mapList=!mapList;renderMap()});
+window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(renderMap,200)});
+$('#mapHi').addEventListener('change',async()=>{mapTom=null;if($('#mapHi').value==='tom'){try{const r=await api('day',ymd(new Date(Date.now()+864e5)));mapTom=new Set(r.flatMap(x=>x.shelves||[]));if(!mapTom.size)status('Holnapra nincs olyan foglalás, amelyhez tárolt gumi tartozik.','warn')}catch(e){status('A foglalásokat nem sikerült betölteni: '+errText(e),'err')}}renderMap()});
+
+/* rajzoló */
+$('#eRow').innerHTML=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<option>${c}</option>`).join('');
+let tool='shelf',painting=false;
+const brush=()=>tool==='shelf'?$('#eRow').value:tool;
+function renderEdit(){const g=edit.grid,w=g[0].length,{at,rows}=codesOf(g);
+  $('#editGrid').style.cssText=`--cs:${Math.max(36,Math.min(56,cellSize(w)))}px;grid-template-columns:repeat(${w},var(--cs))`;
+  $('#editGrid').innerHTML=g.map((line,y)=>[...line].map((ch,x)=>{const c=at[x+','+y];
+    return c?`<div class="gc sh" data-xy="${x},${y}">${esc(c)}</div>`:ch==='w'?`<div class="gc wall" data-xy="${x},${y}"></div>`:ch==='d'?`<div class="gc door" data-xy="${x},${y}">AJTÓ</div>`:`<div class="gc aisle" data-xy="${x},${y}"></div>`}).join('')).join('');
+  const n=Object.keys(at).length;$('#eSum').textContent=n?`${n} polcállvány (${Object.keys(rows).sort().map(r=>r+' sor: '+rows[r].length).join(', ')}) × ${edit.levels} szint × ${edit.cap} autó = ${n*edit.levels*edit.cap} autó gumija fér el`:'Még nincs polc a rajzon.'}
+function paintAt(el){const t=el&&el.closest&&el.closest('#editGrid .gc');if(!t)return;const [x,y]=t.dataset.xy.split(',').map(Number),ch=brush(),line=edit.grid[y];if(line[x]===ch)return;edit.grid[y]=line.slice(0,x)+ch+line.slice(x+1);renderEdit()}
+$('#editGrid').addEventListener('pointerdown',e=>{painting=true;try{$('#editGrid').setPointerCapture(e.pointerId)}catch(_){}paintAt(e.target);e.preventDefault()});
+$('#editGrid').addEventListener('pointermove',e=>{if(painting)paintAt(document.elementFromPoint(e.clientX,e.clientY))});
+['pointerup','pointercancel'].forEach(t=>$('#editGrid').addEventListener(t,()=>painting=false));
+$('#toolBtns').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;tool=b.dataset.t;document.querySelectorAll('#toolBtns .tool').forEach(x=>x.classList.toggle('on',x===b))});
+$('#eRow').addEventListener('change',()=>{tool='shelf';document.querySelectorAll('#toolBtns .tool').forEach(x=>x.classList.toggle('on',x.dataset.t==='shelf'))});
+function resize(){const w=Math.max(3,Math.min(40,+$('#eW').value||3)),h=Math.max(3,Math.min(40,+$('#eH').value||3));edit.grid=Array.from({length:h},(_,y)=>((edit.grid[y]||'')+'.'.repeat(w)).slice(0,w));renderEdit()}
+$('#eW').addEventListener('change',resize);$('#eH').addEventListener('change',resize);
+$('#eLev').addEventListener('change',()=>{edit.levels=Math.max(1,Math.min(8,+$('#eLev').value||4));renderEdit()});
+$('#eCap').addEventListener('change',()=>{edit.cap=Math.max(1,Math.min(6,+$('#eCap').value||1));renderEdit()});
+$('#mapEdit').addEventListener('click',()=>{edit={grid:curGrid().slice(),levels:curLev(),cap:curCap()};$('#eW').value=edit.grid[0].length;$('#eH').value=edit.grid.length;$('#eLev').value=edit.levels;$('#eCap').value=edit.cap;$('#eMsg').textContent='';$('#mapView').hidden=true;$('#mapEditor').hidden=false;renderEdit()});
+$('#eCancel').addEventListener('click',()=>{edit=null;$('#mapEditor').hidden=true;$('#mapView').hidden=false;renderMap()});
+$('#eClear').addEventListener('click',()=>{if(!confirm('Biztosan törlöd a teljes rajzot?'))return;edit.grid=edit.grid.map(l=>'.'.repeat(l.length));renderEdit()});
+$('#eLabels').addEventListener('click',()=>{const g=edit?edit.grid:curGrid(),cs=levelCodes(g,edit?edit.levels:curLev());if(!cs.length){$('#eMsg').textContent='Előbb rajzolj polcot.';return}
+  $('#custom').value=cs.join(', ');document.querySelector('nav button[data-tab=labels]').click();status(cs.length+' szintcímke kész a nyomtatáshoz. Minden szint elejére egy kerül.','ok')});
+$('#eSave').addEventListener('click',async()=>{
+  const now=new Set(levelCodes(edit.grid,edit.levels)),racks=new Set(Object.values(codesOf(edit.grid).at)),lost=Object.keys(occupancy()).filter(c=>/^[A-Z]-\d\d(-\d)?$/.test(c)&&!now.has(c)&&!racks.has(c));
+  if(lost.length&&!confirm('Ezeken a helyeken most is van gumi, de az új rajzon nem szerepelnek: '+lost.join(', ')+'.\nA gumik nem vesznek el, a térkép alján, a „Nincs a rajzon” részben fognak látszani. Mented így?'))return;
+  const b=$('#eSave');b.disabled=true;$('#eMsg').textContent='Mentés…';
+  try{layout=await api('setLayout',{grid:edit.grid,levels:edit.levels,cap:edit.cap});edit=null;$('#mapEditor').hidden=true;$('#mapView').hidden=false;mapSel='';renderMap();status('A raktár rajza elmentve, minden eszközön ez látszik.','ok')}
+  catch(e){$('#eMsg').textContent='Nem sikerült: '+errText(e)}finally{b.disabled=false}});
 
 /* polccímkék */
 function shelfCodes(){
