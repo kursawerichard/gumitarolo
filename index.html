@@ -586,7 +586,7 @@ function gridFromV1(l){l=l||{from:'A',to:'D',slots:10};const g=[],w=Math.max(3,l
   for(let c=l.from.charCodeAt(0);c<=l.to.charCodeAt(0);c++){g.push('.'+String.fromCharCode(c).repeat(l.slots)+'.');g.push('.'.repeat(w))}return g}
 const curGrid=()=>layout&&layout.grid?layout.grid:gridFromV1(layout&&layout.from?layout:null);
 const curLev=()=>layout&&layout.levels||4;
-const curCap=()=>layout&&layout.grid?(layout.cap||1):1;
+const curCap=()=>layout&&layout.grid?(layout.cap||4):4;
 /* állványkódok: betűnként olvasási sorrendben (A-01, A-02…); szintkód: A-01-1 (legalsó) */
 function codesOf(grid){const at={},rows={},cnt={};grid.forEach((line,y)=>[...line].forEach((ch,x)=>{if(ch>='A'&&ch<='Z'){cnt[ch]=(cnt[ch]||0)+1;const c=ch+'-'+pad2(cnt[ch]);at[x+','+y]=c;(rows[ch]=rows[ch]||[]).push(c)}}));return{at,rows}}
 function levelCodes(grid,lev){const out=[];const{rows}=codesOf(grid);Object.keys(rows).sort().forEach(r=>rows[r].forEach(c=>{for(let i=1;i<=lev;i++)out.push(c+'-'+i)}));return out}
@@ -600,8 +600,8 @@ function rackInfo(c,o,lev,cap,q){const lv=[];let used=0;for(let i=lev;i>=1;i--){
   const hl=lv.some(l=>l.hl)||(q&&loose.some(s=>key(s.plate+' '+s.name).includes(q)))||(mapTom&&mapTom.has(c));
   return{lv,loose,used:Math.min(lev*cap,used+loose.length),total:lev*cap,hl}}
 function rackHtml(c,o,lev,cap,q,label){const r=rackInfo(c,o,lev,cap,q),fr=r.total-r.used;
-  return `<div class="gc rack${r.hl?' hl':''}${c===mapSel?' sel':''}" role="button" tabindex="0" data-c="${esc(c)}" title="${esc(c)}: ${fr} szabad szint">
-    <b>${esc(label||c)}</b>${r.lv.map(l=>`<span class="lv ${l.cls}${l.hl?' hl':''}">${esc(l.n?l.list[0].plate.replace(/[\s-]/g,''):'')}</span>`).join('')}${r.loose.length?`<small>+${r.loose.length} szint nélkül</small>`:''}</div>`}
+  return `<div class="gc rack${r.hl?' hl':''}${c===mapSel?' sel':''}" role="button" tabindex="0" data-c="${esc(c)}" title="${esc(c)}: ${fr} szabad hely">
+    <b>${esc(label||c)}</b>${r.lv.map(l=>`<span class="lv ${l.cls}${l.hl?' hl':''}">${esc(cap>1?l.n+'/'+cap:(l.n?l.list[0].plate.replace(/[\s-]/g,''):''))}</span>`).join('')}${r.loose.length?`<small>+${r.loose.length} szint nélkül</small>`:''}</div>`}
 function renderMap(){
   if($('#tab-map').hidden||!$('#mapEditor').hidden)return;
   const grid=curGrid(),lev=curLev(),cap=curCap(),{at,rows}=codesOf(grid),o=occupancy(),q=key($('#mapQ').value),racks=Object.values(at);
@@ -609,14 +609,14 @@ function renderMap(){
   const known=new Set();racks.forEach(c=>{known.add(c);for(let i=1;i<=lev;i++)known.add(c+'-'+i)});
   const other=Object.keys(o).filter(c=>!known.has(c)).sort((a,b)=>a.localeCompare(b,'hu',{numeric:true}));
   const free=total-used,pct=total?Math.round(used/total*100):0,stored=sets.filter(s=>!isOut(s)).length;
-  $('#mapStats').innerHTML=`<div class="stat free"><b>${free}</b>szabad szint (1 szint = 1 autó gumija)</div><div class="stat"><b>${used}</b>foglalt / ${total}</div><div class="stat"><b>${pct}%</b>telítettség<div class="bar"><i style="width:${pct}%"></i></div></div><div class="stat"><b>${racks.length}</b>polcállvány, ${lev} szintes</div>`;
+  $('#mapStats').innerHTML=`<div class="stat free"><b>${free}</b>szabad hely (1 hely = 1 szett gumi)</div><div class="stat"><b>${used}</b>foglalt / ${total}</div><div class="stat"><b>${pct}%</b>telítettség<div class="bar"><i style="width:${pct}%"></i></div></div><div class="stat"><b>${racks.length}</b>polcállvány, ${lev} szintes</div>`;
   $('#mapMode').textContent=mapList?'Alaprajz nézet':'Lista nézet';
   let html='';
   if(!mapList){const w=grid[0].length,cs=cellSize(w);
     html=`<div class="planwrap"><div class="plan" style="--cs:${cs}px;--ch:${Math.round(cs*(lev>2?1.5:1))}px;grid-template-columns:repeat(${w},var(--cs))">${grid.map((line,y)=>[...line].map((ch,x)=>{const c=at[x+','+y];
       if(c)return rackHtml(c,o,lev,cap,q);if(ch==='w')return '<div class="gc wall"></div>';if(ch==='d')return '<div class="gc door">AJTÓ</div>';return '<div class="gc aisle"></div>'}).join('')).join('')}</div></div>`;
   }else{html=Object.keys(rows).sort().map(r=>{const fr=rows[r].reduce((a,c)=>{const i=rackInfo(c,o,lev,cap,'');return a+i.total-i.used},0);
-    return `<div class="mrow"><h3>${esc(r)} sor <span class="mut">· ${fr} szabad szint / ${rows[r].length*lev*cap}</span></h3><div class="plan" style="--cs:74px;--ch:${lev>2?110:74}px;grid-template-columns:repeat(auto-fill,var(--cs));width:auto">${rows[r].map(c=>rackHtml(c,o,lev,cap,q)).join('')}</div></div>`}).join('')}
+    return `<div class="mrow"><h3>${esc(r)} sor <span class="mut">· ${fr} szabad hely / ${rows[r].length*lev*cap}</span></h3><div class="plan" style="--cs:74px;--ch:${lev>2?110:74}px;grid-template-columns:repeat(auto-fill,var(--cs));width:auto">${rows[r].map(c=>rackHtml(c,o,lev,cap,q)).join('')}</div></div>`}).join('')}
   if(other.length)html+=`<div class="mrow"><h3>Nincs a rajzon <span class="mut">· ezeken a polckódokon is van gumi</span></h3><div class="chips">${other.map(c=>`<span class="chip" role="button" tabindex="0" data-c="${esc(c)}" style="cursor:pointer">${esc(c)} · ${esc(o[c].map(s=>s.plate).join(', '))}</span>`).join('')}</div></div>`;
   if(!racks.length&&!other.length)html='<div class="empty">Még nincs polc a rajzon. Kattints a „Raktár rajzolása” gombra.</div>';
   $('#map').innerHTML=html;renderMapInfo(o,lev);
