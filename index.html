@@ -233,7 +233,7 @@ input.plate{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.04em;tex
   </div>
 
   <div id="mapEditor" hidden>
-    <div class="card hint"><b>Így rajzolj:</b> egy négyzet = egy polcállvány (Salgó polc). Válaszd ki, mit rajzolsz (pl. <b>Polc, A sor</b>), majd húzd végig az ujjad vagy az egeret a rácson. Az állványok számozása magától megy balról jobbra, fentről lefelé (A-01, A-02…), a szintek alulról felfelé, a helyek a szinten balról jobbra: <b>A-01-2-3</b> = 1. polc, 2. szint, 3. hely. Mentés után válassz egy sort, és a „Polccímkék a rajz alapján” gombbal kinyomtathatod a sor összes helyének QR-kódját.. Mentés után a „Polccímkék a rajz alapján” gombbal kinyomtathatod a szintek QR-kódjait.</div>
+    <div class="card hint"><b>Így rajzolj:</b> egy négyzet = egy polcállvány (Salgó polc). Válaszd ki, mit rajzolsz (pl. <b>Polc, A sor</b>), majd húzd végig az ujjad vagy az egeret a rácson. Az állványok számozása magától megy balról jobbra, fentről lefelé (A-01, A-02…), a szintek alulról felfelé, a helyek a szinten balról jobbra: <b>A-01-2-3</b> = 1. polc, 2. szint, 3. hely. Mentés után válassz egy sort, és a „Polccímkék a rajz alapján” gombbal kinyomtathatod a sor összes helyének QR-kódját.</div>
     <div class="etools">
       <div class="tgroup" id="toolBtns">
         <button type="button" class="tool on" data-t="shelf">Polc</button>
@@ -597,7 +597,7 @@ const curLev=()=>layout&&layout.levels||4;
 const curCap=()=>layout&&layout.grid?(layout.cap||4):4;
 /* állványkódok: betűnként olvasási sorrendben (A-01, A-02…); szintkód: A-01-1 (legalsó) */
 function codesOf(grid){const at={},rows={},cnt={};grid.forEach((line,y)=>[...line].forEach((ch,x)=>{if(ch>='A'&&ch<='Z'){cnt[ch]=(cnt[ch]||0)+1;const c=ch+'-'+pad2(cnt[ch]);at[x+','+y]=c;(rows[ch]=rows[ch]||[]).push(c)}}));return{at,rows}}
-function levelCodes(grid,lev,cap,row){const out=[];const{rows}=codesOf(grid);Object.keys(rows).sort().filter(r=>!row||r===row).forEach(r=>rows[r].forEach(c=>{for(let i=1;i<=lev;i++)for(let j=1;j<=cap;j++)out.push(c+'-'+i+'-'+j)}));return out}desOf(grid);Object.keys(rows).sort().forEach(r=>rows[r].forEach(c=>{for(let i=1;i<=lev;i++)out.push(c+'-'+i)}));return out}
+function levelCodes(grid,lev,cap,row){const out=[];const{rows}=codesOf(grid);Object.keys(rows).sort().filter(r=>!row||r===row).forEach(r=>rows[r].forEach(c=>{for(let i=1;i<=lev;i++)for(let j=1;j<=cap;j++)out.push(c+'-'+i+'-'+j)}));return out}
 function occupancy(){const m={};sets.filter(s=>!isOut(s)).forEach(s=>{const cs=posOf(s).map(p=>s.tires&&s.tires[p]&&s.tires[p].shelf).filter(Boolean);cs.filter((c,i)=>cs.indexOf(c)===i).forEach(c=>(m[c]=m[c]||[]).push(s))});return m}
 async function openMap(){renderMap();if(layout)return;try{layout=await api('getLayout')}catch(e){}renderMap();if(!layout||!layout.grid)status('Rajzold le a raktárat a „Raktár rajzolása” gombbal.','warn')}
 function cellSize(w){const avail=Math.min(($('main').clientWidth||900)-40,1100);return Math.max(46,Math.min(80,Math.floor((avail-w*3)/w)))}
@@ -610,7 +610,7 @@ function rackInfo(c,o,lev,cap,q){const lv=[];let used=0;const hit=l=>q&&l.some(s
   return{lv,loose,used:Math.min(lev*cap,used+loose.length),total:lev*cap,hl}}
 function rackHtml(c,o,lev,cap,q,label){const r=rackInfo(c,o,lev,cap,q),fr=r.total-r.used;
   return `<div class="gc rack${r.hl?' hl':''}${c===mapSel?' sel':''}" role="button" tabindex="0" data-c="${esc(c)}" title="${esc(c)}: ${fr} szabad hely">
-    <b>${esc(label||c)}</b>${r.lv.map(l=>`<span class="lv ${l.cls}${l.hl?' hl':''}">${cap>1?l.pl.map(x=>`<i class="pq${x.length?' on':''}"></i>`).join('')+(l.extra.length?`<em>+${l.extra.length}</em>`:''):esc(l.n?l.list[0].plate.replace(/[\s-]/g,''):'')}-]/g,''):''))}</span>`).join('')}${r.loose.length?`<small>+${r.loose.length} szint nélkül</small>`:''}</div>`}
+    <b>${esc(label||c)}</b>${r.lv.map(l=>`<span class="lv ${l.cls}${l.hl?' hl':''}">${cap>1?l.pl.map(x=>`<i class="pq${x.length?' on':''}"></i>`).join('')+(l.extra.length?`<em>+${l.extra.length}</em>`:''):esc(l.n?l.list[0].plate.replace(/[\s-]/g,''):'')}</span>`).join('')}${r.loose.length?`<small>+${r.loose.length} szint nélkül</small>`:''}</div>`}
 function renderMap(){
   if($('#tab-map').hidden||!$('#mapEditor').hidden)return;
   const grid=curGrid(),lev=curLev(),cap=curCap(),{at,rows}=codesOf(grid),o=occupancy(),q=key($('#mapQ').value),racks=Object.values(at);
@@ -630,15 +630,15 @@ function renderMap(){
   if(!racks.length&&!other.length)html='<div class="empty">Még nincs polc a rajzon. Kattints a „Raktár rajzolása” gombra.</div>';
   $('#map').innerHTML=html;renderMapInfo(o,lev,cap);
 }
-function renderMapInfo(o,lev,cap){if(isRack){for(let i=lev;i>=1;i--){const ex=o[mapSel+'-'+i]||[];let n=ex.length,rows='';
-      for(let j=1;j<=cap;j++){const l=o[mapSel+'-'+i+'-'+j]||[];n+=l.length;rows+=`<div class="plrow${l.length?' on':''}"><b>${j}.</b><div>${l.length?l.map(one).join(''):'<span class="mut">szabad</span>'}<div class="mut" style="font-size:12px">kód: ${esc(mapSel+'-'+i+'-'+j)}</div></div></div>`}
-      if(ex.length)rows+=`<div class="plrow on"><b>?</b><div>${ex.map(one).join('')}<div class="mut" style="font-size:12px">hely nélkül (${esc(mapSel+'-'+i)})</div></div></div>`;
-      body+=`<div class="lvrow${n?' full':''}"><span class="plt">${i}. szint<br><small class="mut" style="font:600 13px Barlow,sans-serif">${n}/${cap} foglalt</small></span><div class="pls">${rows}</div></div>`}
+function renderMapInfo(o,lev,cap){
   if(!mapSel){$('#mapInfo').innerHTML='<div class="empty">Koppints egy polcra, és itt látod szintenként, kinek a gumija van rajta.</div>';return}
   const isRack=/^[A-Z]-\d\d$/.test(mapSel)&&Object.values(codesOf(curGrid()).at).includes(mapSel);
   const one=s=>`<div><b>${esc(s.plate)}</b>${s.name?' · '+esc(s.name):''}<div class="mut">${esc([s.size,s.season,s.rims?'felnivel':'',s.phone].filter(Boolean).join(' · '))}</div></div>`;
   let body='';
-  if(isRack){for(let i=lev;i>=1;i--){const l=o[mapSel+'-'+i]||[];body+=`<div class="lvrow${l.length?' full':''}"><span class="plt">${i}. szint</span><div>${l.length?l.map(one).join(''):'<span class="mut">szabad</span>'}<div class="mut" style="font-size:12px">kód: ${esc(mapSel+'-'+i)}</div></div></div>`}
+  if(isRack){for(let i=lev;i>=1;i--){const ex=o[mapSel+'-'+i]||[];let n=ex.length,rows='';
+      for(let j=1;j<=cap;j++){const l=o[mapSel+'-'+i+'-'+j]||[];n+=l.length;rows+=`<div class="plrow${l.length?' on':''}"><b>${j}.</b><div>${l.length?l.map(one).join(''):'<span class="mut">szabad</span>'}<div class="mut" style="font-size:12px">kód: ${esc(mapSel+'-'+i+'-'+j)}</div></div></div>`}
+      if(ex.length)rows+=`<div class="plrow on"><b>?</b><div>${ex.map(one).join('')}<div class="mut" style="font-size:12px">hely nélkül (${esc(mapSel+'-'+i)})</div></div></div>`;
+      body+=`<div class="lvrow${n?' full':''}"><span class="plt">${i}. szint<br><small class="mut" style="font:600 13px Barlow,sans-serif">${n}/${cap} foglalt</small></span><div class="pls">${rows}</div></div>`}
     const loose=o[mapSel]||[];if(loose.length)body+=`<div class="lvrow"><span class="plt">?</span><div>${loose.map(one).join('')}<div class="mut" style="font-size:12px">szint nélkül tárolva (${esc(mapSel)})</div></div></div>`}
   else body=(o[mapSel]||[]).map(s=>`<div class="lvrow full"><span class="plt">·</span>${one(s)}</div>`).join('')||'<span class="mut">Itt nincs gumi.</span>';
   $('#mapInfo').innerHTML=`<div class="card"><span class="plt">${esc(mapSel)}</span><div class="lvls">${body}</div><div class="bs" style="margin-top:12px"><button class="b s" type="button" id="mapToFind">Megnyitás a keresésben</button></div></div>`;
@@ -674,9 +674,9 @@ $('#mapEdit').addEventListener('click',()=>{edit={grid:curGrid().slice(),levels:
 $('#eCancel').addEventListener('click',()=>{edit=null;$('#mapEditor').hidden=true;$('#mapView').hidden=false;renderMap()});
 $('#eClear').addEventListener('click',()=>{if(!confirm('Biztosan törlöd a teljes rajzot?'))return;edit.grid=edit.grid.map(l=>'.'.repeat(l.length));renderEdit()});
 $('#eLabels').addEventListener('click',()=>{const g=edit?edit.grid:curGrid(),row=$('#eRow').value,cs=levelCodes(g,edit?edit.levels:curLev(),edit?edit.cap:curCap(),row);if(!cs.length){$('#eMsg').textContent='A(z) '+row+' sorban még nincs polc a rajzon.';return}
-  $('#custom').value=cs.join(', ');document.querySelector('nav button[data-tab=labels]').click();status('A(z) '+row+' sor '+cs.length+' helycímkéje kész a nyomtatáshoz (A-01-2-3 = 1. polc, 2. szint, 3. hely). A többi sorhoz válaszd ki a sort a rajzolóban, és nyomd meg újra.','ok')});const now=new Set(levelCodes(edit.grid,edit.levels,edit.cap)),racks=new Set(Object.values(codesOf(edit.grid).at)),levs=new Set(levelCodes(edit.grid,edit.levels,1).map(c=>c.slice(0,-2))),lost=Object.keys(occupancy()).filter(c=>/^[A-Z]-\d\d(-\d){0,2}$/.test(c)&&!now.has(c)&&!racks.has(c)&&!levs.has(c));
+  $('#custom').value=cs.join(', ');document.querySelector('nav button[data-tab=labels]').click();status('A(z) '+row+' sor '+cs.length+' helycímkéje kész a nyomtatáshoz (A-01-2-3 = 1. polc, 2. szint, 3. hely). A többi sorhoz válaszd ki a sort a rajzolóban, és nyomd meg újra.','ok')});
 $('#eSave').addEventListener('click',async()=>{
-  const now=new Set(levelCodes(edit.grid,edit.levels)),racks=new Set(Object.values(codesOf(edit.grid).at)),lost=Object.keys(occupancy()).filter(c=>/^[A-Z]-\d\d(-\d)?$/.test(c)&&!now.has(c)&&!racks.has(c));
+  const now=new Set(levelCodes(edit.grid,edit.levels,edit.cap)),racks=new Set(Object.values(codesOf(edit.grid).at)),levs=new Set(levelCodes(edit.grid,edit.levels,1).map(c=>c.slice(0,-2))),lost=Object.keys(occupancy()).filter(c=>/^[A-Z]-\d\d(-\d){0,2}$/.test(c)&&!now.has(c)&&!racks.has(c)&&!levs.has(c));
   if(lost.length&&!confirm('Ezeken a helyeken most is van gumi, de az új rajzon nem szerepelnek: '+lost.join(', ')+'.\nA gumik nem vesznek el, a térkép alján, a „Nincs a rajzon” részben fognak látszani. Mented így?'))return;
   const b=$('#eSave');b.disabled=true;$('#eMsg').textContent='Mentés…';
   try{layout=await api('setLayout',{grid:edit.grid,levels:edit.levels,cap:edit.cap});edit=null;$('#mapEditor').hidden=true;$('#mapView').hidden=false;mapSel='';renderMap();status('A raktár rajza elmentve, minden eszközön ez látszik.','ok')}
